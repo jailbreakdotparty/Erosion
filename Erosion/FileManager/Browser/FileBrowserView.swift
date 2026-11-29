@@ -50,14 +50,43 @@ enum FileBrowserState {
 
 struct FileBrowserView: View {
     @EnvironmentObject var mgr: ErosionManager
+    
     var path: URL = URL(fileURLWithPath: "/")
     var isContainer = false
     var shouldGrant = false
     
-    @State private var dirFiles: [FileItem] = []
-    @State private var unfilteredFiles: [FileItem] = []
+    @State private var files = [FileItem]()
+    private var unfilteredFiles: [FileItem] {
+        var sorted: [FileItem]
+        
+        switch chosenSort {
+        case .system:
+            sorted = files
+        case .name:
+            sorted = files.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        case .date:
+            sorted = files.sorted { $0.modifiedDate > $1.modifiedDate }
+        case .type:
+            sorted = files.sorted { $0.type.sortOrder < $1.type.sortOrder }
+        case .size:
+            sorted = files.sorted { $0.size < $1.size }
+        }
+        sorted = filesAscend ? sorted : sorted.reversed()
+        sorted = sorted.sorted { a, b in
+            a.hidden && !b.hidden
+        }
+        return sorted
+    }
+    
     @State private var searchText = ""
+    private var dirFiles: [FileItem] {
+        guard !searchText.isEmpty else { return unfilteredFiles }
+        return unfilteredFiles.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+    }
+    
     @State private var showFavs = false
+    @State private var showSettingsSheet = false
+    @State private var showFileImporter = false
     @AppStorage("fmInode") var fmInode = 7500000
     @AppStorage("chosenSort") var chosenSort: FileSortMode = .system
     @AppStorage("filesAscend") var filesAscend = true
@@ -66,11 +95,9 @@ struct FileBrowserView: View {
     @AppStorage("textViewerSize") var textViewerSize = 10
     @AppStorage("useMonospaced") var useMonospaced = true
     
-    @State private var showFileImporter = false
     @State private var currentState = FileBrowserState.loading
     @State private var localizedError = ""
     @State private var isLoadingInBackground = false
-    @State private var showSettingsSheet = false
     
     var body: some View {
         Group {
@@ -118,12 +145,11 @@ struct FileBrowserView: View {
         .adaptiveListMargin()
         .searchable(text: $searchText)
         .toolbar {
-            if !isContainer {
+            //if !isContainer {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        ForEach(FileSortMode.allCases, id: \.self) { option in
+                        ForEach(isContainer ? [FileSortMode.system, FileSortMode.name] : FileSortMode.allCases, id: \.self) { option in
                             Button {
-                                sortAndUpdateUI(files: unfilteredFiles, sort: option, ascend: filesAscend)
                                 chosenSort = option
                             } label: {
                                 if chosenSort == option {
@@ -137,30 +163,24 @@ struct FileBrowserView: View {
                         }
                         Divider()
                         Button {
-                            sortAndUpdateUI(files: unfilteredFiles, sort: chosenSort, ascend: !filesAscend)
                             filesAscend.toggle()
                         } label: {
-                            if filesAscend {
-                                Label("Ascending", systemImage: "chevron.up")
-                            } else {
-                                Label("Descending", systemImage: "chevron.down")
-                            }
+                            Label(filesAscend ? "Ascending" : "Descending", systemImage: filesAscend ? "chevron.up" : "chevron.down")
                         }
                     } label: {
                         Label("Sort", systemImage: "line.3.horizontal.decrease")
                     }
                     .labelStyle(.iconOnly)
                 }
-            } else {
+            /*} else {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        sortAndUpdateUI(files: unfilteredFiles, sort: chosenSort, ascend: !filesAscend)
                         filesAscend.toggle()
                     } label: {
-                        Label("Organize", systemImage: "arrow.up.arrow.down").labelStyle(.iconOnly)
+                        Label(filesAscend ? "Ascending" : "Descending", systemImage: filesAscend ? "chevron.up" : "chevron.down").labelStyle(.iconOnly)
                     }
                 }
-            }
+            }*/
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     if !isContainer {
@@ -284,7 +304,7 @@ struct FileBrowserView: View {
         }
         .onAppear {
             if !mgr.storedUIFiles.isEmpty && mgr.storedNavURL == path {
-                sortAndUpdateUI(files: mgr.storedUIFiles, sort: chosenSort, ascend: filesAscend)
+                loadFilesFromPath()
                 currentState = .loaded
             } else {
                 if shouldGrant {
@@ -299,28 +319,6 @@ struct FileBrowserView: View {
                 }
             }
         }
-        .onChange(of: searchText) { (newSearch, _) in
-            dirFiles = unfilteredFiles.filter { $0.name.localizedCaseInsensitiveContains(newSearch) }
-        }
-        .modifier(KeyboardDismissObserver() {
-            dirFiles = unfilteredFiles
-        })
-        /*
-        .onChange(of: chosenSort) { (newSort, _) in
-            if isContainer {
-                sortAndUpdateUI(files: unfilteredFiles, sort: newSort, ascend: filesAscend)
-            } else {
-                loadFilesFromPath()
-            }
-        }
-        .onChange(of: filesAscend) { (newAscend, _) in
-            if isContainer {
-                sortAndUpdateUI(files: unfilteredFiles, sort: chosenSort, ascend: newAscend)
-            } else {
-                loadFilesFromPath()
-            }
-        }
-         */
         .onChange(of: mgr.refreshFiles) {
             loadFilesFromPath()
         }
@@ -332,16 +330,7 @@ struct FileBrowserView: View {
         }
     }
     
-    // MARK: handle files
-    /*
-     refactor and caching idea is basically just this:
-     - any file/folder that doesn't need pathleak: no caching needed! just grant access.
-     - container domains that need pathleak:
-        - if it's not already been loaded or saved, it will load the files and save them into appstorage.
-        - if something has been saved, it will present those containers and then load new ones. it will then append whatever hasn't been added to the array (filter out based on path) and fetch new label names, and the new array it loaded will be saved to appstorage.
-        - appstorage variable: savedFiles_path :thumbs_up:
-     */
-    
+    // MARK: handle UI files
     private func loadFilesFromPath() {
         if isContainer {
             loadFilesForContainer(shouldRefresh: true)
@@ -360,7 +349,7 @@ struct FileBrowserView: View {
                 unsortedFiles = pathFiles.map { fileURL in
                     return getFileItem(at: fileURL)
                 }
-                sortAndUpdateUI(files: unsortedFiles, sort: chosenSort, ascend: filesAscend)
+                files = unsortedFiles
                 if dirFiles.isEmpty {
                     currentState = .noFiles
                 } else {
@@ -384,13 +373,13 @@ struct FileBrowserView: View {
         currentState = .loading
         DispatchQueue.global(qos: .userInitiated).async {
             if !shouldRefresh && (!mgr.storedUIFiles.isEmpty && mgr.storedNavURL == path) {
-                sortAndUpdateUI(files: mgr.storedUIFiles, sort: chosenSort, ascend: filesAscend)
+                files = mgr.storedUIFiles
                 currentState = .loaded
                 return
             }
             // load what's already been saved for container files (if it exists)
             if let saved = UserDefaults.standard.codable([FileItem].self, forKey: "savedFiles_\(path.path)") {
-                sortAndUpdateUI(files: saved, sort: chosenSort, ascend: filesAscend)
+                files = saved
                 currentState = .loaded
                 isLoadingInBackground = true
             }
@@ -404,7 +393,8 @@ struct FileBrowserView: View {
             // if it's empty then write what's already been changed to the ui, else just update the files already showing up in the ui
             DispatchQueue.main.async {
                 if dirFiles.isEmpty {
-                    sortAndUpdateUI(files: newFiles, sort: chosenSort, ascend: filesAscend)
+                    files = newFiles
+                    mgr.storedUIFiles = newFiles
                 } else {
                     var currentFiles = unfilteredFiles
                     // remove the files that no longer exist in the unsortedFiles array
@@ -413,9 +403,9 @@ struct FileBrowserView: View {
                     // add any files that do suddenly exist
                     let existingFileURLs = currentFiles.map { $0.fileURL }
                     let newFilesNotInUI = newFiles.filter( { !existingFileURLs.contains($0.fileURL) })
-                    sortAndUpdateUI(files: currentFiles + newFilesNotInUI, sort: chosenSort, ascend: filesAscend)
+                    files = currentFiles + newFilesNotInUI
+                    mgr.storedUIFiles = currentFiles + newFilesNotInUI
                 }
-                mgr.storedUIFiles = unfilteredFiles
                 mgr.storedNavURL = path
                 if dirFiles.isEmpty {
                     currentState = .noFiles
@@ -425,35 +415,6 @@ struct FileBrowserView: View {
                 isLoadingInBackground = false
             }
         }
-    }
-    
-    private func sortAndUpdateUI(files: [FileItem], sort: FileSortMode, ascend: Bool) {
-        let sorted = sortFiles(files: files, sort: sort, ascend: ascend)
-        dirFiles = sorted
-        unfilteredFiles = sorted
-    }
-    
-    private func sortFiles(files: [FileItem], sort: FileSortMode, ascend: Bool) -> [FileItem] {
-        var sortedFiles: [FileItem]
-        
-        switch sort {
-        case .system:
-            sortedFiles = files
-        case .name:
-            sortedFiles = files.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-        case .date:
-            sortedFiles = files.sorted { $0.modifiedDate > $1.modifiedDate }
-        case .type:
-            sortedFiles = files.sorted { $0.type.sortOrder < $1.type.sortOrder }
-        case .size:
-            sortedFiles = files.sorted { $0.size < $1.size }
-        }
-
-        sortedFiles = ascend ? sortedFiles : sortedFiles.reversed()
-        sortedFiles = sortedFiles.sorted { a, b in
-            a.hidden && !b.hidden
-        }
-        return sortedFiles
     }
     
     // MARK: handle import
