@@ -78,7 +78,9 @@ struct FileRow: View {
                     .padding(.vertical, !hideDates && !file.modifiedDateStr.isEmpty && file.type == .file && !isSolariumUI() ? 1 : 0)
                 }
             } else {
-                NavigationLink(destination: FileBrowserView(path: file.destURL)) {
+                Button {
+                    mgr.fmNavPath.append(FMNavObj(url: file.destURL, isContainer: false, shouldGrant: true))
+                } label: {
                     HStack(spacing: isSolariumUI() ? 12 : 10) {
                         Image(systemName: "arrow.up.right.circle")
                             .frame(width: 20, alignment: .center)
@@ -96,6 +98,7 @@ struct FileRow: View {
                             Image(systemName: "info.circle")
                         }
                         .buttonStyle(.plain)
+                        Chevron()
                     }
                 }
             }
@@ -213,6 +216,20 @@ struct FileRow: View {
                     }
                 } label: {
                     Label("Duplicate", systemImage: "plus.square.on.square")
+                }
+            }
+            
+            if mgr.isFavorited(file) {
+                Button {
+                    mgr.removeFavorite(file)
+                } label: {
+                    Label("Unfavorite", systemImage: "star.slash")
+                }
+            } else {
+                Button {
+                    mgr.addFavorite(file)
+                } label: {
+                    Label("Favorite", systemImage: "star")
                 }
             }
             

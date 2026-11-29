@@ -57,14 +57,14 @@ struct FileBrowserView: View {
     @State private var dirFiles: [FileItem] = []
     @State private var unfilteredFiles: [FileItem] = []
     @State private var searchText = ""
-    @AppStorage("maxInode") var maxInode = 7500000
+    @State private var showFavs = false
+    @AppStorage("fmInode") var fmInode = 7500000
     @AppStorage("chosenSort") var chosenSort: FileSortMode = .system
     @AppStorage("filesAscend") var filesAscend = true
     @AppStorage("listStyle") var listStyle = 1
     @AppStorage("hideDates") var hideDates = false
     @AppStorage("textViewerSize") var textViewerSize = 10
     @AppStorage("useMonospaced") var useMonospaced = true
-    @AppStorage("autoRefresh") var autoRefresh = true
     
     @State private var showFileImporter = false
     @State private var currentState = FileBrowserState.loading
@@ -86,7 +86,7 @@ struct FileBrowserView: View {
                 List {
                     ForEach(dirFiles) { file in
                         if file.type == .folder {
-                            FolderRow(file: file, shouldGrant: shouldGrant || isContainer, isContainer: isContainer)
+                            FolderRow(file: file, shouldGrant: shouldGrant, isContainer: isContainer)
                         } else {
                             FileRow(file: file)
                         }
@@ -123,6 +123,7 @@ struct FileBrowserView: View {
                     Menu {
                         ForEach(FileSortMode.allCases, id: \.self) { option in
                             Button {
+                                sortAndUpdateUI(files: unfilteredFiles, sort: option, ascend: filesAscend)
                                 chosenSort = option
                             } label: {
                                 if chosenSort == option {
@@ -136,6 +137,7 @@ struct FileBrowserView: View {
                         }
                         Divider()
                         Button {
+                            sortAndUpdateUI(files: unfilteredFiles, sort: chosenSort, ascend: !filesAscend)
                             filesAscend.toggle()
                         } label: {
                             if filesAscend {
@@ -152,9 +154,10 @@ struct FileBrowserView: View {
             } else {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
+                        sortAndUpdateUI(files: unfilteredFiles, sort: chosenSort, ascend: !filesAscend)
                         filesAscend.toggle()
                     } label: {
-                        Label("Sort", systemImage: "arrow.up.arrow.down").labelStyle(.iconOnly)
+                        Label("Organize", systemImage: "arrow.up.arrow.down").labelStyle(.iconOnly)
                     }
                 }
             }
@@ -243,11 +246,25 @@ struct FileBrowserView: View {
                         }
                         Divider()
                     }
-                    NavigationLink {
-                        FileBrowserView(path: URL.documentsDirectory)
+                    
+                    Button {
+                        showFavs.toggle()
                     } label: {
-                        Label("Open App Docs", systemImage: "folder")
+                        Label("Favorites", systemImage: "star")
                     }
+                    
+                    Button {
+                        Alertinator.shared.prompt(title: "Where would you like to go?", text: path.path, completion: { path in
+                            let path = generateNavPath(path: path ?? "")
+                            
+                            mgr.fmNavPath.append(FMNavObj(url: URL(fileURLWithPath: path), isContainer: false, shouldGrant: true))
+                        })
+                    } label: {
+                        Label("Go to Directory...", systemImage: "arrow.right.arrow.left")
+                    }
+                    
+                    Divider()
+                    
                     Button {
                         showSettingsSheet = true
                     } label: {
@@ -288,6 +305,7 @@ struct FileBrowserView: View {
         .modifier(KeyboardDismissObserver() {
             dirFiles = unfilteredFiles
         })
+        /*
         .onChange(of: chosenSort) { (newSort, _) in
             if isContainer {
                 sortAndUpdateUI(files: unfilteredFiles, sort: newSort, ascend: filesAscend)
@@ -302,11 +320,15 @@ struct FileBrowserView: View {
                 loadFilesFromPath()
             }
         }
+         */
         .onChange(of: mgr.refreshFiles) {
             loadFilesFromPath()
         }
         .sheet(isPresented: $showSettingsSheet) {
             FMSettings()
+        }
+        .sheet(isPresented: $showFavs) {
+            FavoritesSheet()
         }
     }
     
@@ -374,7 +396,7 @@ struct FileBrowserView: View {
             }
             // then fetch with pathleak
             var newFiles: [FileItem] = []
-            let paths = fsHandlers.getDirPaths(path.path, maxInode: maxInode)
+            let paths = fsHandlers.getDirPaths(path.path, maxInode: fmInode)
             for path in paths {
                 newFiles.append(getFileItem(at: URL(fileURLWithPath: path)))
             }

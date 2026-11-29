@@ -51,11 +51,7 @@ public class Alertinator {
                 }
             }
             if showCancel {
-                alertController?.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in
-                    Task {
-                        await completion(nil)
-                    }
-                })
+                alertController?.addAction(.init(title: "Cancel", style: .cancel))
             }
             alertController?.addAction(UIAlertAction(title: "OK", style: .default) { _ in
                 let field = self.alertController?.textFields?.first

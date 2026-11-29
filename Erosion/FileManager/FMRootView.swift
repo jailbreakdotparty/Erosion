@@ -24,27 +24,56 @@ enum FSURL {
 
 struct FMRootView: View {
     @State private var showSettingsSheet = false
+    @State private var showFavs = false
+    @EnvironmentObject var mgr: ErosionManager
     
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $mgr.fmNavPath) {
             List {
                 Section {
-                    NavigationLink("Data Containers", destination: FileBrowserView(path: FSURL.appContainers, isContainer: true))
-                    NavigationLink("Plugin Containers", destination: FileBrowserView(path: FSURL.appPlugins, isContainer: true))
-                    NavigationLink("App Groups", destination: FileBrowserView(path: FSURL.appGroup, shouldGrant: true))
+                    Button {
+                        mgr.fmNavPath.append(FMNavObj(url: FSURL.appContainers, isContainer: true, shouldGrant: false))
+                    } label: {
+                        NavigationLabel(text: "Data Containers")
+                    }
+                    Button {
+                        mgr.fmNavPath.append(FMNavObj(url: FSURL.appPlugins, isContainer: true, shouldGrant: false))
+                    } label: {
+                        NavigationLabel(text: "Plugin Containers")
+                    }
+                    Button {
+                        mgr.fmNavPath.append(FMNavObj(url: FSURL.appGroup, isContainer: true, shouldGrant: false))
+                    } label: {
+                        NavigationLabel(text: "App Groups")
+                    }
                 } header: {
                     HeaderLabel("Apps", symbol: "square.grid.2x2")
                 }
                 
                 Section {
-                    NavigationLink("Daemon Containers", destination: FileBrowserView(path: FSURL.internalDaemons, isContainer: true))
-                    NavigationLink("System Containers", destination: FileBrowserView(path: FSURL.systemData, shouldGrant: true))
-                    NavigationLink("SystemGroup Containers", destination: FileBrowserView(path: FSURL.sysGroup, isContainer: true))
+                    Button {
+                        mgr.fmNavPath.append(FMNavObj(url: FSURL.internalDaemons, isContainer: true, shouldGrant: false))
+                    } label: {
+                        NavigationLabel(text: "Daemon Containers")
+                    }
+                    Button {
+                        mgr.fmNavPath.append(FMNavObj(url: FSURL.systemData, isContainer: false, shouldGrant: true))
+                    } label: {
+                        NavigationLabel(text: "System Containers")
+                    }
+                    Button {
+                        mgr.fmNavPath.append(FMNavObj(url: FSURL.sysGroup, isContainer: true, shouldGrant: false))
+                    } label: {
+                        NavigationLabel(text: "SystemGroup Containers")
+                    }
                 } header: {
                     HeaderLabel("System", symbol: "gear")
                 }
             }
             .navigationTitle("File Browser")
+            .navigationDestination(for: FMNavObj.self) { object in
+                FileBrowserView(path: object.url, isContainer: object.isContainer, shouldGrant: object.shouldGrant)
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -53,9 +82,34 @@ struct FMRootView: View {
                         Label("Settings", systemImage: "gear").labelStyle(.iconOnly)
                     }
                 }
+                
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button {
+                            showFavs.toggle()
+                        } label: {
+                            Label("Favorites", systemImage: "star")
+                        }
+                        
+                        Button {
+                            Alertinator.shared.prompt(title: "Where would you like to go?", text: "", completion: { path in
+                                let path = generateNavPath(path: path ?? "")
+                                
+                                mgr.fmNavPath.append(FMNavObj(url: URL(fileURLWithPath: path), isContainer: false, shouldGrant: true))
+                            })
+                        } label: {
+                            Label("Go to Directory...", systemImage: "arrow.right.arrow.left")
+                        }
+                    } label: {
+                        Label("Options", systemImage: "ellipsis").labelStyle(.iconOnly)
+                    }
+                }
             }
             .sheet(isPresented: $showSettingsSheet) {
                 FMSettings()
+            }
+            .sheet(isPresented: $showFavs) {
+                FavoritesSheet()
             }
         }
     }

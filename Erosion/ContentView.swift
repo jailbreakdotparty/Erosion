@@ -13,13 +13,6 @@ struct ContentView: View {
     @EnvironmentObject var mgr: ErosionManager
     @State private var showSettings = false
     
-    @State private var isFetching = false
-    @State private var selection: Double = 0
-    @State private var leakedPaths = [String]()
-    private let inodeOptions: [Double] = [100000, 2500000, 5000000, 7500000, 10000000]
-    
-    private var inode: Int { Int(inodeOptions[Int(selection)]) }
-    
     var body: some View {
         NavigationStack {
             List {

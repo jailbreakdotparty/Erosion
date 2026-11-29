@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-
 enum CNURL {
     static var sharedDevConfig = FSURL.configProfiles.appendingPathComponent("SharedDeviceConfiguration.plist")
     static var cloudConfig = FSURL.configProfiles.appendingPathComponent("CloudConfigurationDetails.plist")

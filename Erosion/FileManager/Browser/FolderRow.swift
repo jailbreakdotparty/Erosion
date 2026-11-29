@@ -13,7 +13,7 @@ struct FolderRow: View {
     @EnvironmentObject var mgr: ErosionManager
     var file: FileItem
     var shouldGrant: Bool
-    var isContainer: Bool = false
+    var isContainer: Bool
     
     @State private var previewURL: URL?
     @State private var folderType: FolderType = .normal
@@ -21,7 +21,9 @@ struct FolderRow: View {
     @State private var showInfo = false
     
     var body: some View {
-        NavigationLink(destination: FileBrowserView(path: file.destURL, shouldGrant: shouldGrant)) {
+        Button {
+            mgr.fmNavPath.append(FMNavObj(url: file.destURL, isContainer: false, shouldGrant: true))
+        } label: {
             HStack(spacing: isSolariumUI() ? 12 : 10) {
                 Group {
                     Image(systemName: "folder")
@@ -42,6 +44,7 @@ struct FolderRow: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(file.hidden ? .secondary : .primary)
+                Chevron()
             }
         }
         .foregroundStyle(Color(.label))
@@ -94,6 +97,20 @@ struct FolderRow: View {
                     Label("Compress", systemImage: "archivebox")
                 }
                 
+                if mgr.isFavorited(file) {
+                    Button {
+                        mgr.removeFavorite(file)
+                    } label: {
+                        Label("Unfavorite", systemImage: "star.slash")
+                    }
+                } else {
+                    Button {
+                        mgr.addFavorite(file, isContainer: false, shouldGrant: true)
+                    } label: {
+                        Label("Favorite", systemImage: "star")
+                    }
+                }
+                
                 Divider()
                 
                 Button {
@@ -104,13 +121,25 @@ struct FolderRow: View {
                     Label("Share", systemImage: "square.and.arrow.up")
                 }
                 
-                Divider()
-                
                 Button(role: .destructive) {
                     try? fm.removeItem(at: file.fileURL)
                     mgr.refreshFiles.toggle()
                 } label: {
                     Label("Delete", systemImage: "trash")
+                }
+            } else {
+                if mgr.isFavorited(file) {
+                    Button {
+                        mgr.removeFavorite(file)
+                    } label: {
+                        Label("Unfavorite", systemImage: "star.slash")
+                    }
+                } else {
+                    Button {
+                        mgr.addFavorite(file, isContainer: false, shouldGrant: true)
+                    } label: {
+                        Label("Favorite", systemImage: "star")
+                    }
                 }
             }
         }

@@ -8,7 +8,7 @@
 import Combine
 import SwiftUI
 
-let build = "Build 1"
+let build = "Beta 1"
 
 enum Errors {
     static var checkLogs = "Check error logs for more detailed information."
@@ -26,11 +26,21 @@ enum AppMsg {
     static let unsupported = "We're sorry, but the exploits that Erosion rely on are patched in this version. Please exit the app."
 }
 
+struct FMNavObj: Identifiable, Hashable {
+    var id: String { url.path }
+    let url: URL
+    let isContainer: Bool
+    let shouldGrant: Bool
+}
+
 final class ErosionManager: ObservableObject {
     static let shared = ErosionManager()
     @Published var logOutput = ""
     @Published var shouldRespring = false
     @Published var refreshFiles = false
+    
+    @Published var fmNavPath = NavigationPath()
+    @AppStorage("favList") var favorites: [FavoriteItem] = []
     
     @Published var storedUIFiles = [FileItem]()
     @Published var storedNavURL: URL = URL(fileURLWithPath: "/")
@@ -41,6 +51,23 @@ final class ErosionManager: ObservableObject {
     @Published var isFetching = false
     
     init() {}
+    
+    func isFavorited(_ item: FileItem) -> Bool {
+        if let _ = favorites.firstIndex(where: { $0.path == item.fileURL.path }) {
+            return true
+        }
+        return false
+    }
+
+    func addFavorite(_ item: FileItem, isContainer: Bool = false, shouldGrant: Bool = true) {
+        favorites.append(FavoriteItem(label: item.name, path: item.fileURL.path, isContainer: isContainer, shouldGrant: shouldGrant))
+    }
+
+    func removeFavorite(_ item: FileItem) {
+        if let index = favorites.firstIndex(where: { $0.path == item.fileURL.path }) {
+            favorites.remove(at: index)
+        }
+    }
     
     func getHashesRamp(increment: Int = 2400000, maxAttempts: Int = 4) -> Bool {
         var currentInode = 100000

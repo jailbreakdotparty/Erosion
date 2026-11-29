@@ -8,14 +8,22 @@
 import SwiftUI
 
 struct FMSettings: View {
-    @AppStorage("maxInode") var maxInode = 7500000
+    @AppStorage("fmInode") var fmInode = 7500000
+    private let inodeOptions: [InodeOption] = [
+        InodeOption(label: "Low", value: 100000),
+        InodeOption(label: "Medium", value: 2500000),
+        InodeOption(label: "High", value: 5000000),
+        InodeOption(label: "Extreme", value: 7500000),
+        InodeOption(label: "Max", value: 10000000)
+    ]
+    @AppStorage("fmInodeCustom") private var fmInodeCustom = false
+    
     @AppStorage("chosenSort") var chosenSort: FileSortMode = .system
     @AppStorage("filesAscend") var filesAscend = true
     @AppStorage("listStyle") var listStyle = 1
     @AppStorage("hideDates") var hideDates = false
     @AppStorage("textViewerSize") var textViewerSize = 10
     @AppStorage("useMonospaced") var useMonospaced = true
-    @AppStorage("autoRefresh") var autoRefresh = true
     @Environment(\.dismiss) var dismiss
     
     var body: some View {
@@ -23,15 +31,27 @@ struct FMSettings: View {
             List {
                 Section {
                     HStack {
-                        Text("Max Inode")
-                        TextField("7500000", value: $maxInode, format: .number)
-                            .multilineTextAlignment(.trailing)
+                        Text("Inode")
+                        if fmInodeCustom {
+                            TextField("", value: $fmInode, format: .number)
+                                .multilineTextAlignment(.trailing)
+                                .frame(maxWidth: .infinity)
+                        } else {
+                            Spacer()
+                            Picker("Max Inode", selection: $fmInode) {
+                                ForEach(inodeOptions) { option in
+                                    Text(option.label).tag(option.value)
+                                }
+                            }
+                            .labelsHidden()
+                            .padding(.vertical, -6)
+                        }
                     }
-                    Toggle("Auto Refresh", isOn: $autoRefresh)
+                    Toggle("Custom Inode", isOn: $fmInodeCustom)
                 } header: {
                     HeaderLabel("Container Fetching", symbol: "externaldrive")
                 } footer: {
-                    Text("This controls how quickly files can load. Lower values = faster fetching but less files.")
+                    Text("Higher options usually yield more files.")
                 }
                 
                 Section {
@@ -58,7 +78,8 @@ struct FMSettings: View {
                     HeaderLabel("Text Viewer", symbol: "doc.plaintext")
                 }
             }
-            .navigationTitle("File Browser Settings")
+            .navigationTitle("Browser Settings")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

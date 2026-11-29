@@ -25,8 +25,8 @@ struct SettingsView: View {
         InodeOption(label: "Low", value: 100000),
         InodeOption(label: "Medium", value: 2500000),
         InodeOption(label: "High", value: 5000000),
-        InodeOption(label: "Extreme", value: 7500000),
-        InodeOption(label: "Max", value: 10000000)
+        InodeOption(label: "Default", value: 7500000),
+        InodeOption(label: "Extreme", value: 10000000)
     ]
     
     @State private var inode: Int = 100000
