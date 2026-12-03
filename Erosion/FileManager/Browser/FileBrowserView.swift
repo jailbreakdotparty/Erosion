@@ -143,44 +143,34 @@ struct FileBrowserView: View {
         .navigationSubtitle(isLoadingInBackground ? "Reloading Files..." : "")
         .customListStyle(listStyle)
         .adaptiveListMargin()
-        .searchable(text: $searchText)
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
         .toolbar {
-            //if !isContainer {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        ForEach(isContainer ? [FileSortMode.system, FileSortMode.name] : FileSortMode.allCases, id: \.self) { option in
-                            Button {
-                                chosenSort = option
-                            } label: {
-                                if chosenSort == option {
-                                    Label(option.label, systemImage: "checkmark")
-                                        .tag(option)
-                                } else {
-                                    Text(option.label)
-                                        .tag(option)
-                                }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    ForEach(isContainer ? [FileSortMode.system, FileSortMode.name] : FileSortMode.allCases, id: \.self) { option in
+                        Button {
+                            chosenSort = option
+                        } label: {
+                            if chosenSort == option {
+                                Label(option.label, systemImage: "checkmark")
+                                    .tag(option)
+                            } else {
+                                Text(option.label)
+                                    .tag(option)
                             }
                         }
-                        Divider()
-                        Button {
-                            filesAscend.toggle()
-                        } label: {
-                            Label(filesAscend ? "Ascending" : "Descending", systemImage: filesAscend ? "chevron.up" : "chevron.down")
-                        }
-                    } label: {
-                        Label("Sort", systemImage: "line.3.horizontal.decrease")
                     }
-                    .labelStyle(.iconOnly)
-                }
-            /*} else {
-                ToolbarItem(placement: .topBarTrailing) {
+                    Divider()
                     Button {
                         filesAscend.toggle()
                     } label: {
-                        Label(filesAscend ? "Ascending" : "Descending", systemImage: filesAscend ? "chevron.up" : "chevron.down").labelStyle(.iconOnly)
+                        Label(filesAscend ? "Ascending" : "Descending", systemImage: filesAscend ? "chevron.up" : "chevron.down")
                     }
+                } label: {
+                    Label("Sort", systemImage: "line.3.horizontal.decrease")
                 }
-            }*/
+                .labelStyle(.iconOnly)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     if !isContainer {
@@ -320,7 +310,7 @@ struct FileBrowserView: View {
             }
         }
         .onChange(of: mgr.refreshFiles) {
-            loadFilesFromPath()
+            loadFilesFromPath(skipSaved: true)
         }
         .sheet(isPresented: $showSettingsSheet) {
             FMSettings()
@@ -331,9 +321,9 @@ struct FileBrowserView: View {
     }
     
     // MARK: handle UI files
-    private func loadFilesFromPath() {
+    private func loadFilesFromPath(skipSaved: Bool = false) {
         if isContainer {
-            loadFilesForContainer(shouldRefresh: true)
+            loadFilesForContainer(skipSaved: skipSaved)
         } else {
             loadFiles()
         }
@@ -369,13 +359,15 @@ struct FileBrowserView: View {
     }
     
     // if files already exist in saved + nothing's been added to the storedUIFiles array: just load and break
-    private func loadFilesForContainer(shouldRefresh: Bool = false) {
+    private func loadFilesForContainer(skipSaved: Bool = false) {
         currentState = .loading
         DispatchQueue.global(qos: .userInitiated).async {
-            if !shouldRefresh && (!mgr.storedUIFiles.isEmpty && mgr.storedNavURL == path) {
-                files = mgr.storedUIFiles
-                currentState = .loaded
-                return
+            if !skipSaved {
+                if !mgr.storedUIFiles.isEmpty && mgr.storedNavURL == path {
+                    files = mgr.storedUIFiles
+                    currentState = .loaded
+                    return
+                }
             }
             // load what's already been saved for container files (if it exists)
             if let saved = UserDefaults.standard.codable([FileItem].self, forKey: "savedFiles_\(path.path)") {
@@ -403,8 +395,9 @@ struct FileBrowserView: View {
                     // add any files that do suddenly exist
                     let existingFileURLs = currentFiles.map { $0.fileURL }
                     let newFilesNotInUI = newFiles.filter( { !existingFileURLs.contains($0.fileURL) })
-                    files = currentFiles + newFilesNotInUI
-                    mgr.storedUIFiles = currentFiles + newFilesNotInUI
+                    let joinedFiles = currentFiles + newFilesNotInUI
+                    files = joinedFiles
+                    mgr.storedUIFiles = joinedFiles
                 }
                 mgr.storedNavURL = path
                 if dirFiles.isEmpty {

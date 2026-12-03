@@ -8,7 +8,7 @@
 import Combine
 import SwiftUI
 
-let build = "Beta 1"
+let build = "Release"
 
 enum Errors {
     static var checkLogs = "Check error logs for more detailed information."

@@ -10,24 +10,28 @@ import Foundation
 import UIKit
 
 let vrs = ProcessInfo.processInfo.operatingSystemVersion
+
 // rave is the internal codename for ios 27
 func raveSupported() -> Bool {
-    // Skadz 2026-11-08:
-    //   we're updating to worse_query which is at the moment a 0day
-    //   add back in and update whenever it gets patched ig
     return vrs.majorVersion >= 27
 }
 
 func isSupported() -> Bool {
-    // Skadz 2026-11-08:
-    //   we're updating to worse_query which is at the moment a 0day
-    //   add back in and update whenever it gets patched ig
-    return true
-    
-//    if (vrs.majorVersion == 26 && vrs.minorVersion < 7) || raveSupported() {
-//        return true
-//    }
-//    return false
+    switch vrs.majorVersion {
+    case 26:
+        if vrs.minorVersion == 7 && vrs.patchVersion > 3 {
+            return false
+        } else if vrs.minorVersion > 7 {
+            return false
+        }
+        return true
+    case 27:
+        if vrs.minorVersion > 2 {
+            return buildNumber() == "24C5037i"
+        }
+        return true
+    default: return false
+    }
 }
 
 func doubleSysVrs() -> Double {
@@ -35,8 +39,6 @@ func doubleSysVrs() -> Double {
     let combined = pieces.joined(separator: ".")
     return Double(combined) ?? 0.0
 }
-
-
 
 // device info getters
 func machineName() -> String {

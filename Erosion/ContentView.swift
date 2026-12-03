@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-
 struct ContentView: View {
     @AppStorage("ogMachineName") var ogMachineName = ""
     @EnvironmentObject var mgr: ErosionManager
@@ -21,6 +20,8 @@ struct ContentView: View {
                         .modifier(TerminalPlatter())
                 } header: {
                     HeaderLabel("Logs", symbol: "apple.terminal")
+                } footer: {
+                    Text("Made with love by the [jailbreak.party](https://jailbreak.party) team.\nJoin our [discord!](https://jailbreak.party/discord)")
                 }
                 
                 Section {
