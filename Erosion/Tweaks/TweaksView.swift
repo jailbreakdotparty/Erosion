@@ -22,7 +22,7 @@ struct TweaksView: View {
                     HeaderLabel("Theming", symbol: "paintbrush")
                 } footer: {
                     if pbContainerHash.isEmpty || mpContainerHash.isEmpty {
-                        Text("It seems like one or more tweaks is not avaliable. Go to settings to fix this.")
+                        Text("It seems like one or more tweaks is not avaliable. Go to Settings to fix this.")
                     }
                 }
                 

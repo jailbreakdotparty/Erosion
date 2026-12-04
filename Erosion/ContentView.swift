@@ -21,7 +21,7 @@ struct ContentView: View {
                 } header: {
                     HeaderLabel("Logs", symbol: "apple.terminal")
                 } footer: {
-                    Text("Made with love by the [jailbreak.party](https://jailbreak.party) team.\nJoin our [discord!](https://jailbreak.party/discord)")
+                    Text("Made with love by the [jailbreak.party](https://jailbreak.party) team.\nJoin our [Discord!](https://jailbreak.party/discord)")
                 }
                 
                 Section {

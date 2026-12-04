@@ -17,7 +17,7 @@ enum PBMsg {
     static var limitWarning = "You have more than five wallpapers set. This may cause some wallpapers to not show up properly. Are you still sure that you'd like to apply these wallpapers?"
     static var corruption = "Please ensure that none of your wallpapers are corrupted, and try again."
     static var finishApply = "PosterBoard will open once you continue. Please kill it from the App Switcher. If no wallpapers show up, try resetting Collections, MercuryPoster, or Videos in the settings."
-    static var applyInfo = "If no wallpapers appear inside of PosterBoard, reset Collections in settings and try again."
+    static var applyInfo = "If no wallpapers appear inside of PosterBoard, reset Collections in Settings and try again."
     static var imprtFailed = "Ensure that you've selected a vaild wallpaper file and try again."
 }
 
