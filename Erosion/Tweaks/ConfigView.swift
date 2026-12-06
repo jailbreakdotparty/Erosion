@@ -15,6 +15,7 @@ enum CNURL {
 enum CNMsg {
     static var supWarning = "If you're using this tweak and your device is already MDM-configured, do NOT touch this toggle! Also, and this goes for all users, you may see a setup screen after respringing. Use at your own risk."
     static var resetInfo = "By clicking \"Confirm\", your footnote will be removed and your device will be unsupervised."
+    static var applied = "If no changes appear immediately, then it is recommended to respring."
 }
 
 struct ConfigView: View {
@@ -31,30 +32,33 @@ struct ConfigView: View {
             List {
                 Section {
                     VStack(spacing: 14) {
-                        HStack {
-                            Image(systemName: "flashlight.off.fill")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 26, height: 26)
-                                .padding()
-                                .modifier(QuickActionBackground())
-                            Spacer()
-                            Image(systemName: "camera.fill")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 26, height: 26)
-                                .padding()
-                                .modifier(QuickActionBackground())
+                        if !isPad() {
+                            HStack {
+                                Image(systemName: "flashlight.off.fill")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 26, height: 26)
+                                    .padding()
+                                    .modifier(QuickActionBackground())
+                                Spacer()
+                                Image(systemName: "camera.fill")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 26, height: 26)
+                                    .padding()
+                                    .modifier(QuickActionBackground())
+                            }
+                            .padding(.horizontal, 35)
                         }
-                        .padding(.horizontal, 35)
                         
                         VStack {
                             Text(footnoteText)
                                 .font(.system(size: 9))
                                 .frame(height: 10)
                             Capsule()
-                                .frame(width: 145, height: 4)
+                                .frame(width: isPad() ? 230 : 145, height: 4)
                         }
+                        .frame(maxWidth: .infinity, alignment: .center)
                     }
                     .padding(.top, 25)
                     .padding(.bottom, 10)
@@ -151,7 +155,7 @@ struct ConfigView: View {
             if autoRespring {
                 mgr.shouldRespring = true
             } else {
-                Alertinator.shared.alert(title: "Successfully appiled config tweaks!", body: AppMsg.applied, actionLabel: "Respring", action: { mgr.shouldRespring = true })
+                Alertinator.shared.alert(title: "Successfully appiled config tweaks!", body: CNMsg.applied)
             }
         } catch {
             print("(cn) failed to write config files: \(error.localizedDescription)")

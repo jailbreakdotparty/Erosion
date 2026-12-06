@@ -69,22 +69,6 @@ final class ErosionManager: ObservableObject {
         }
     }
     
-    func getHashesRamp(increment: Int = 2400000, maxAttempts: Int = 4) -> Bool {
-        var currentInode = 100000
-        for _ in 0..<maxAttempts {
-            print("(fs) trying to get container hashes with inode \(currentInode)...")
-            let res = fetchContainerHashes(withInode: currentInode)
-            if res {
-                isFetching = false
-                return true
-            } else {
-                print("(fs) failed to get hashes! retrying with higher inode...")
-                currentInode += increment
-            }
-        }
-        return false
-    }
-    
     func fetchContainerHashes(withInode maxInode: Int) -> Bool {
         var mpDidUpdate = false
         var pbDidUpdate = false

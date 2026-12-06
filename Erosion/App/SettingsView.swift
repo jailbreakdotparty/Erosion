@@ -87,7 +87,7 @@ struct SettingsView: View {
                 } header: {
                     HeaderLabel("About", symbol: "info.circle")
                 } footer: {
-                    Text("Made with love by the [jailbreak.party](https://jailbreak.party) team.")
+                    Text("Made with love by the [jailbreak.party](https://jailbreak.party) team.\nJoin our [Discord!](https://jailbreak.party/discord)")
                 }
                 
                 Section {

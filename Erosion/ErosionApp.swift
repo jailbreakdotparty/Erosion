@@ -29,16 +29,20 @@ struct ErosionApp: App {
         method_exchangeImplementations(origMethod, fixMethod)
     }
     
+    @State private var columnVis: NavigationSplitViewVisibility = .all
+    @State private var preferredCompCol: NavigationSplitViewColumn = .detail
+    
     var body: some Scene {
         WindowGroup {
             Group {
                 if UIDevice.current.userInterfaceIdiom == .pad {
-                    NavigationSplitView {
+                    NavigationSplitView(columnVisibility: $columnVis, preferredCompactColumn: $preferredCompCol) {
                         ContentView()
                             .scrollContentBackground(.hidden)
                             .background(Color(.secondarySystemBackground).opacity(0.1))
+                            .navigationSplitViewColumnWidth(385)
                     } detail: {
-                        TabView {
+                        TabView(selection: $currentTab) {
                             TweaksView()
                                 .tabItem {
                                     Label("Tweaks", systemImage: "wrench.and.screwdriver")
@@ -50,10 +54,10 @@ struct ErosionApp: App {
                                 }
                                 .id(1)
                         }
-                        .toolbar(.hidden, for: .navigationBar)
+                        .toolbar(.hidden)
                     }
                 } else {
-                    TabView {
+                    TabView(selection: $currentTab) {
                         ContentView()
                             .tabItem {
                                 Label("Home", systemImage: "house")
