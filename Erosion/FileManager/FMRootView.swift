@@ -41,10 +41,12 @@ struct FMRootView: View {
                     } label: {
                         NavigationLabel(text: "Plugin Containers")
                     }
-                    Button {
-                        mgr.fmNavPath.append(FMNavObj(url: FSURL.appGroup, isContainer: true, shouldGrant: false))
-                    } label: {
-                        NavigationLabel(text: "App Groups")
+                    if raveSupported() || AppInfo.isDebug {
+                        Button {
+                            mgr.fmNavPath.append(FMNavObj(url: FSURL.appGroup, isContainer: true, shouldGrant: false))
+                        } label: {
+                            NavigationLabel(text: "App Groups")
+                        }
                     }
                 } header: {
                     HeaderLabel("Apps", symbol: "square.grid.2x2")
@@ -56,15 +58,17 @@ struct FMRootView: View {
                     } label: {
                         NavigationLabel(text: "Daemon Containers")
                     }
-                    Button {
-                        mgr.fmNavPath.append(FMNavObj(url: FSURL.systemData, isContainer: false, shouldGrant: true))
-                    } label: {
-                        NavigationLabel(text: "System Containers")
-                    }
-                    Button {
-                        mgr.fmNavPath.append(FMNavObj(url: FSURL.sysGroup, isContainer: true, shouldGrant: false))
-                    } label: {
-                        NavigationLabel(text: "SystemGroup Containers")
+                    if raveSupported() || AppInfo.isDebug {
+                        Button {
+                            mgr.fmNavPath.append(FMNavObj(url: FSURL.systemData, isContainer: false, shouldGrant: true))
+                        } label: {
+                            NavigationLabel(text: "System Containers")
+                        }
+                        Button {
+                            mgr.fmNavPath.append(FMNavObj(url: FSURL.sysGroup, isContainer: true, shouldGrant: false))
+                        } label: {
+                            NavigationLabel(text: "SystemGroup Containers")
+                        }
                     }
                 } header: {
                     HeaderLabel("System", symbol: "gear")

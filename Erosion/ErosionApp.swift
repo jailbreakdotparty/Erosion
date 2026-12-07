@@ -57,7 +57,7 @@ struct ErosionApp: App {
                         .toolbar(.hidden)
                     }
                 } else {
-                    TabView(selection: $currentTab) {
+                    TabView {
                         ContentView()
                             .tabItem {
                                 Label("Home", systemImage: "house")

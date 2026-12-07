@@ -83,7 +83,7 @@ struct SettingsView: View {
                 
                 Section {
                     AppInfoCell(build: build)
-                    NavigationLink(destination: AcknowledgementsView(), label: { Text("Acknowledgements") })
+                    NavigationLink("Acknowledgements", destination: AcknowledgementsView())
                 } header: {
                     HeaderLabel("About", symbol: "info.circle")
                 } footer: {
@@ -116,41 +116,42 @@ struct SettingsView: View {
     }
 }
 
-// Skadz 2026-11-09: pretty disgusting but its what we doing.
 struct AcknowledgementsView: View {
     var body: some View {
-        NavigationStack {
-            VStack {
-                List {
-                    NavigationLink(destination: {
-                        VStack {
-                            ScrollView {
-                                VStack {
-                                    Text(try! String(contentsOf: Bundle.main.url(forResource: "worse_query_LICENSE", withExtension: "txt")!, encoding: .utf8))
-                                        .multilineTextAlignment(.leading)
-                                        .font(.system(size: 14))
-                                }
-                                .navigationTitle("worse_query")
-                            }
-                        }
-                    }, label: { Text("worse_query")})
-                    
-                    NavigationLink(destination: {
-                        VStack {
-                            ScrollView {
-                                VStack {
-                                    Text(try! String(contentsOf: Bundle.main.url(forResource: "PrivateKits_LICENSE", withExtension: "txt")!, encoding: .utf8))
-                                        .multilineTextAlignment(.leading)
-                                        .font(.system(size: 14))
-                                }
-                                .navigationTitle("PrivateKits")
-                            }
-                        }
-                    }, label: { Text("PrivateKits")})
-                }
+        List {
+            NavigationLink("worse_query") {
+                AckDetailView(label: "worse_query", fileName: "worse_query_LICENSE")
             }
-            .navigationTitle("Acknowledgements")
-            .navigationBarTitleDisplayMode(.inline)
+            NavigationLink("PrivateKits") {
+                AckDetailView(label: "PrivateKits", fileName: "PrivateKits_LICENSE")
+            }
+        }
+        .navigationTitle("Acknowledgements")
+        .navigationBarTitleDisplayMode(.inline)
+        .adaptiveListMargin()
+    }
+    
+    private struct AckDetailView: View {
+        var label: String
+        var fileName: String
+        
+        var body: some View {
+            ScrollView {
+                VStack {
+                    Text(loadLicense(fileName) ?? "")
+                        .multilineTextAlignment(.leading)
+                        .font(.system(size: 14))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .navigationTitle(label)
+        }
+        
+        func loadLicense(_ fileName: String) -> String? {
+            if let licenseTxt = try? String(contentsOf: Bundle.main.url(forResource: fileName, withExtension: "txt") ?? URL(fileURLWithPath: "/"), encoding: .utf8) {
+                return licenseTxt
+            }
+            return nil
         }
     }
 }
