@@ -100,7 +100,7 @@ struct GestaltView: View {
                 
                 Section {
                     PlainToggle("Enable Internal Install", infoType: .info, infoMessage: MGMsg.intInstall, isOn: store.mgKeyBinding([MGKey.intInstall]))
-                    PlainToggle("Enable Internal Build", infoType: .info, infoMessage: MGMsg.intBuild, isOn: store.mgKeyBinding([MGKey.intBuild]))
+                    PlainToggle("Enable Internal Storage", infoType: .info, infoMessage: MGMsg.intStorage, isOn: store.mgKeyBinding([MGKey.intStorage]))
                 } header: {
                     HeaderLabel("Internal", symbol: "ant")
                 }
@@ -115,7 +115,7 @@ struct GestaltView: View {
                         PlainToggle("Enable Apple Intelligence", minVrs: 18.1, isOn: store.mgKeyBinding([MGKey.appIntell]))
                             .onChange(of: store.mgKeyBinding([MGKey.appIntell]).wrappedValue) { (oldVal, newVal) in
                                 if newVal {
-                                    store.mgPullKeys([MGKey.intBuild, MGKey.intInstall])
+                                    store.mgPullKeys([MGKey.intStorage, MGKey.intInstall])
                                 }
                             }
                     }
@@ -262,8 +262,6 @@ struct GestaltView: View {
                                 Section {
                                     PlainToggle("Show Hidden Tweaks", infoType: .warning, infoMessage: MGMsg.hidTweakWarn, isOn: $mgOverrideGates)
                                     Toggle("Show Custom Keys", isOn: $showCustomKeys)
-                                } footer: {
-                                    Text("When atomic writes are enabled, MobileGestalt will not revert after a reboot.")
                                 }
                             }
                             .navigationTitle("Gestalt Settings")

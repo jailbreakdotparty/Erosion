@@ -16,6 +16,8 @@ struct InodeOption: Identifiable, Hashable {
 struct SettingsView: View {
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject var mgr: ErosionManager
+    @ObservedObject var updateChecker = UpdateChecker.shared
+    @AppStorage("autoUpdateChecker") var autoUpdateChecker = false
     @AppStorage("autoRespring") var autoRespring = false
     
     @State private var selection: Double = 0
@@ -74,6 +76,7 @@ struct SettingsView: View {
                 }
                 
                 Section {
+                    Toggle("Automatic Update Checker", isOn: $autoUpdateChecker)
                     Toggle("Auto-Respring", isOn: $autoRespring)
                 } header: {
                     HeaderLabel("App Settings", symbol: "gearshape")
@@ -81,9 +84,19 @@ struct SettingsView: View {
                     Text("Automatically resprings your device after applying a tweak.")
                 }
                 
+                if let update = updateChecker.availableUpdate {
+                    UpdateAvailableSection(update: update)
+                }
+                
                 Section {
                     AppInfoCell(build: build)
                     NavigationLink("Acknowledgements", destination: AcknowledgementsView())
+                    Button(UpdateChecker.shared.status.buttonText) {
+                        Task(priority: .userInitiated) {
+                            await UpdateChecker.shared.getLatestUpdate(force: true)
+                        }
+                    }
+                    .disabled(UpdateChecker.shared.status == .failed || UpdateChecker.shared.status == .upToDate)
                 } header: {
                     HeaderLabel("About", symbol: "info.circle")
                 } footer: {

@@ -18,6 +18,7 @@ var sema = DispatchSemaphore(value: 0)
 struct ErosionApp: App {
     @StateObject private var mgr = ErosionManager.shared
     @State private var currentTab = 0
+    @Environment(\.openURL) var openURL
     
     init() {
         setvbuf(stdout, nil, _IONBF, 0)
@@ -107,6 +108,15 @@ struct ErosionApp: App {
                     Alertinator.shared.alert(title: "Using default App Group!", body: "Erosion was unable to detect its App Group ID and will be using a default value. The exploit will likely fail and tweaks will not work. If you are using LiveContainer or a paid/enterprise certificate, that is likely causing this issue. It is recommended to install Erosion using your own Apple ID and a reliable tool of choice. Please do not ask for support if things are not working.", showCancel: false, actionLabel: "I understand and will not complain.", action: {})
                 }
                 print("(wq) Using app group: \(group)")
+            }
+            .task(priority: .background) {
+                await UpdateChecker.shared.getLatestUpdate()
+                
+                if let update = UpdateChecker.shared.availableUpdate {
+                    Alertinator.shared.alert(title: "Update Available!", body: "A newer release of Erosion (\(update.name)) is available! Would you like to open the release page?", actionLabel: "Open", action: {
+                        openURL(update.url)
+                    })
+                }
             }
             .overlay {
                 if mgr.shouldRespring {

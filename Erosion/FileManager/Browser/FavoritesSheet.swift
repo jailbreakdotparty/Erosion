@@ -53,7 +53,7 @@ struct FavoritesSheet: View {
                         NavigationLabel(text: "Container")
                     }
                 } header: {
-                    HeaderLabel("Filos", symbol: "folder")
+                    HeaderLabel("Erosion", symbol: "folder")
                 }
                 
                 if !favList.isEmpty {

@@ -113,7 +113,7 @@ struct KeypadView: View {
                         Label("Clear Keys", systemImage: "xmark")
                     }
                     Button(role: .destructive) {
-                        Alertinator.shared.alert(title: "Are you sure you'd like to reset your set keys?", body: KPMsg.resetWarn, actionLabel: "Confirm", action: {
+                        Alertinator.shared.alert(title: "Are you sure you'd like to reset your keys?", body: KPMsg.resetWarn, actionLabel: "Confirm", action: {
                             let res = kpMgr.resetKeypadItems()
                             if res {
                                 kpMgr.mpKeypad = emptyKeypadArray

@@ -13,8 +13,8 @@ enum CNURL {
 }
 
 enum CNMsg {
-    static var supWarning = "If you're using this tweak and your device is already MDM-configured, do NOT touch this toggle! Also, and this goes for all users, you may see a setup screen after respringing. Use at your own risk."
-    static var resetInfo = "By clicking \"Confirm\", your footnote will be removed and your device will be unsupervised."
+    static var supWarning = "If your device is already MDM-configured, do NOT use this tweak! Additionally, you may see a setup screen after respringing. Use at your own risk."
+    static var resetInfo = "Your footnote will be removed and your device will be unsupervised."
     static var applied = "If no changes appear immediately, then it is recommended to respring."
 }
 
@@ -86,13 +86,18 @@ struct ConfigView: View {
             }
             .navigationTitle("Configurations")
             .toolbar {
+                // Skadz 2026-12-11: come and unfuck this if you wish lung, or just put it back idk.. i just never liked how it was a vague single icon back arrow in the toolbar always, maybe it could be red or something with a trashcan or x idk.. go get em
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        Alertinator.shared.alert(title: "Are you sure you'd like to reset your tweaks?", body: CNMsg.resetInfo, actionLabel: "Confirm", action: {
-                            reset()
-                        })
+                    Menu {
+                        Button {
+                            Alertinator.shared.alert(title: "Are you sure you'd like to reset your tweaks?", body: CNMsg.resetInfo, actionLabel: "Confirm", action: {
+                                reset()
+                            })
+                        } label: {
+                            Label("Reset Tweaks", systemImage: "gobackward")
+                        }
                     } label: {
-                        Label("Restore Tweaks", systemImage: "gobackward")
+                        Label("Menu", systemImage: "ellipsis")
                             .labelStyle(.iconOnly)
                     }
                 }
