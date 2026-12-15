@@ -24,24 +24,31 @@ enum AppMsg {
     static let opFailed = "Restart the app and try again. If this issue persists, your device may be unsupported, or this specific tweak may not work on your device properly."
     static let applied = "Respring your device for changes to take effect."
     static let unsupported = "We're sorry, but the exploits that Erosion rely on are patched in this version. Please exit the app."
+    static let idiot = "Erosion was unable to detect its App Group ID and will be using a default value. worse_query will likely fail and some tweaks will not work. If you are using LiveContainer or a paid/enterprise certificate, that is likely causing this issue. It is recommended to install Erosion using your own Apple ID and a reliable tool of choice. Please do not ask for support if things are not working."
+    static let superIdiot = "Most tweaks will not work properly. There is a good chance that you signed Erosion with a certificate that does not have the Siri entitlement. It is recommended to install Erosion using your own Apple ID and a reliable tool of choice. Please do not ask for support if things are not working."
 }
 
 enum FSPaths {
     static let appContainers = "/var/mobile/Containers/Data/Application"
-    static let appBundles = "/var/containers/Bundle/Application"
     static let containersRoot = "/var/mobile/Containers"
-    static let mediaRoot = "/var/mobile/Media"
+    static let media = "/var/mobile/Media"
     static let library = "/var/mobile/Library"
 }
 
 enum FSURL {
+    // bs only
+    static let containersRoot = URL(fileURLWithPath: FSPaths.containersRoot)
+    static let library = URL(fileURLWithPath: FSPaths.library)
+    static let media = URL(fileURLWithPath: FSPaths.media)
+    // wq + bs
     static let appContainers = URL(fileURLWithPath: FSPaths.appContainers)
-    static let sysGroup = URL(fileURLWithPath: "/var/containers/Shared/SystemGroup")
     static let configProfiles = FSURL.sysGroup.appendingPathComponent("systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles")
     static let internalDaemons = URL(fileURLWithPath: "/var/mobile/Containers/Data/InternalDaemon")
     static let appPlugins = URL(fileURLWithPath: "/var/mobile/Containers/Data/PluginKitPlugin")
     static let appGroup = URL(fileURLWithPath: "/var/mobile/Containers/Shared/AppGroup")
+    // wq clamp
     static let systemData = URL(fileURLWithPath: "/var/containers/Data/System")
+    static let sysGroup = URL(fileURLWithPath: "/var/containers/Shared/SystemGroup")
 }
 
 struct FMNavObj: Identifiable, Hashable {

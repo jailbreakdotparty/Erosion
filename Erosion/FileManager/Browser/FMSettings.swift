@@ -29,29 +29,31 @@ struct FMSettings: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    HStack {
-                        Text("Inode")
-                        if fmInodeCustom {
-                            TextField("", value: $fmInode, format: .number)
-                                .multilineTextAlignment(.trailing)
-                                .frame(maxWidth: .infinity)
-                        } else {
-                            Spacer()
-                            Picker("Max Inode", selection: $fmInode) {
-                                ForEach(inodeOptions) { option in
-                                    Text(option.label).tag(option.value)
+                if wqSupported() {
+                    Section {
+                        HStack {
+                            Text("Inode")
+                            if fmInodeCustom {
+                                TextField("", value: $fmInode, format: .number)
+                                    .multilineTextAlignment(.trailing)
+                                    .frame(maxWidth: .infinity)
+                            } else {
+                                Spacer()
+                                Picker("Max Inode", selection: $fmInode) {
+                                    ForEach(inodeOptions) { option in
+                                        Text(option.label).tag(option.value)
+                                    }
                                 }
+                                .labelsHidden()
+                                .padding(.vertical, -6)
                             }
-                            .labelsHidden()
-                            .padding(.vertical, -6)
                         }
+                        Toggle("Custom Inode", isOn: $fmInodeCustom)
+                    } header: {
+                        HeaderLabel("Container Fetching", symbol: "externaldrive")
+                    } footer: {
+                        Text("Higher options usually yield more files. Note that this setting is only relevant to SystemGroup containers.")
                     }
-                    Toggle("Custom Inode", isOn: $fmInodeCustom)
-                } header: {
-                    HeaderLabel("Container Fetching", symbol: "externaldrive")
-                } footer: {
-                    Text("Higher options usually yield more files.")
                 }
                 
                 Section {

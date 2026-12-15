@@ -16,13 +16,12 @@ struct FolderRow: View {
     var isContainer: Bool
     
     @State private var previewURL: URL?
-    @State private var folderType: FolderType = .normal
     
     @State private var showInfo = false
     
     var body: some View {
         Button {
-            mgr.fmNavPath.append(FMNavObj(url: file.destURL, isContainer: false, shouldGrant: true))
+            mgr.fmNavPath.append(FMNavObj(url: file.destURL, isContainer: false, shouldGrant: isSysGroupRoot() ? true : false))
         } label: {
             HStack(spacing: isSolariumUI() ? 12 : 10) {
                 Group {
@@ -48,9 +47,6 @@ struct FolderRow: View {
             }
         }
         .foregroundStyle(Color(.label))
-        .onAppear {
-            folderType = getFolderType(url: file.fileURL)
-        }
         .sheet(isPresented: $showInfo) {
             InfoViewer(file)
         }
@@ -143,5 +139,9 @@ struct FolderRow: View {
                 }
             }
         }
+    }
+    
+    func isSysGroupRoot() -> Bool {
+        return file.fileURL.path.contains(FSURL.sysGroup.path) && file.fileURL.deletingLastPathComponent().lastPathComponent == "SystemGroup"
     }
 }

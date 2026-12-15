@@ -131,7 +131,9 @@ struct KeypadView: View {
                         .labelStyle(.iconOnly)
                 }
             }
-            ToolbarSpacer(placement: .topBarTrailing)
+            if #available(iOS 19.0, *) {
+                ToolbarSpacer(placement: .topBarTrailing)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Import") {
                     showFileImporter = true
@@ -139,9 +141,6 @@ struct KeypadView: View {
             }
         }
         .onAppear {
-            if !fm.isReadableFile(atPath: mpContainerPath) {
-                let _ = wq.grantAccess(path: mpContainerPath)
-            }
             kpMgr.getCurrentKeypads(size: size, saveOgData: true)
         }
         .fileImporter(isPresented: $showFileImporter, allowedContentTypes: [.item]) { result in
@@ -166,18 +165,33 @@ struct KeypadView: View {
                         .resizable()
                         .frame(width: CGFloat(Float(img.size.width)/denoVal), height: CGFloat(Float(img.size.height)/denoVal))
                         .background {
-                            Circle()
-                                .fill(Color.clear)
-                                .glassEffect(.clear, in: .circle)
-                                .frame(width: 78, height: 78)
+                            if #available(iOS 19.0, *) {
+                                Circle()
+                                    .fill(Color.clear)
+                                    .glassEffect(.clear, in: .circle)
+                                    .frame(width: 78, height: 78)
+                            } else {
+                                Circle()
+                                    .fill(Color(.secondarySystemBackground))
+                                    .frame(width: 78, height: 78)
+                            }
                         }
                 } else {
-                    Image(systemName: "plus")
-                        .font(.system(size: 24))
-                        .frame(width: 78, height: 78)
-                        .foregroundStyle(Color(.label))
-                        .fontWeight(.medium)
-                        .glassEffect(.clear.interactive(), in: .circle)
+                    if #available(iOS 19.0, *) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 24))
+                            .frame(width: 78, height: 78)
+                            .foregroundStyle(Color(.label))
+                            .fontWeight(.medium)
+                            .glassEffect(.clear.interactive(), in: .circle)
+                    } else {
+                        Image(systemName: "plus")
+                            .font(.system(size: 24))
+                            .frame(width: 78, height: 78)
+                            .foregroundStyle(Color(.label))
+                            .fontWeight(.medium)
+                            .background(Color(.secondarySystemBackground))
+                    }
                 }
             }
             .frame(width: 80, height: 80)
@@ -232,11 +246,20 @@ struct KeypadButtonStyle: ButtonStyle {
     var isConfirm = false
     
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 24))
-            .frame(width: 75, height: 75)
-            .foregroundStyle(Color(.label))
-            .fontWeight(.medium)
-            .glassEffect(.clear.tint(isConfirm ? Color.accentColor : Color.clear).interactive(), in: .circle)
+        if #available(iOS 19.0, *) {
+            configuration.label
+                .font(.system(size: 24))
+                .frame(width: 75, height: 75)
+                .foregroundStyle(Color(.label))
+                .fontWeight(.medium)
+                .glassEffect(.clear.tint(isConfirm ? Color.accentColor : Color.clear).interactive(), in: .circle)
+        } else {
+            configuration.label
+                .font(.system(size: 24))
+                .frame(width: 75, height: 75)
+                .foregroundStyle(Color(.label))
+                .fontWeight(.medium)
+                .background(isConfirm ? Color.accentColor : Color(.secondarySystemBackground), in: .circle)
+        }
     }
 }

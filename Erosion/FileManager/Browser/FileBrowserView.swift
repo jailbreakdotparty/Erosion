@@ -140,7 +140,7 @@ struct FileBrowserView: View {
         }
         .navigationTitle(path.lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationSubtitle(isLoadingInBackground ? "Reloading Files..." : "")
+        .adaptiveNavTitle(isLoadingInBackground, value1: "Reloading Files...", value2: "")
         .customListStyle(listStyle)
         .adaptiveListMargin()
         .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
@@ -452,8 +452,15 @@ extension View {
     
     @ViewBuilder
     func adaptiveListMargin() -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 19.0, *) {
             self.contentMargins(.top, 1)
+        }
+    }
+    
+    @ViewBuilder
+    func adaptiveNavTitle(_ bool: Bool, value1: String, value2: String) -> some View {
+        if #available(iOS 19.0, *) {
+            self.navigationSubtitle(bool ? value1 : value2)
         }
     }
 }

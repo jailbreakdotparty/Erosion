@@ -17,21 +17,39 @@ struct FMRootView: View {
             List {
                 Section {
                     Button {
-                        mgr.fmNavPath.append(FMNavObj(url: FSURL.appContainers, isContainer: true, shouldGrant: false))
+                        mgr.fmNavPath.append(FMNavObj(url: FSURL.containersRoot, isContainer: false, shouldGrant: false))
+                    } label: {
+                        NavigationLabel(text: "Containers")
+                    }
+                    Button {
+                        mgr.fmNavPath.append(FMNavObj(url: FSURL.library, isContainer: false, shouldGrant: false))
+                    } label: {
+                        NavigationLabel(text: "Library")
+                    }
+                    Button {
+                        mgr.fmNavPath.append(FMNavObj(url: FSURL.media, isContainer: false, shouldGrant: false))
+                    } label: {
+                        NavigationLabel(text: "Media")
+                    }
+                } header: {
+                    HeaderLabel("Mobile Roots", symbol: "list.bullet")
+                }
+                
+                Section {
+                    Button {
+                        mgr.fmNavPath.append(FMNavObj(url: FSURL.appContainers, isContainer: false, shouldGrant: false))
                     } label: {
                         NavigationLabel(text: "Data Containers")
                     }
                     Button {
-                        mgr.fmNavPath.append(FMNavObj(url: FSURL.appPlugins, isContainer: true, shouldGrant: false))
+                        mgr.fmNavPath.append(FMNavObj(url: FSURL.appPlugins, isContainer: false, shouldGrant: false))
                     } label: {
                         NavigationLabel(text: "Plugin Containers")
                     }
-                    if raveSupported() || AppInfo.isDebug {
-                        Button {
-                            mgr.fmNavPath.append(FMNavObj(url: FSURL.appGroup, isContainer: true, shouldGrant: false))
-                        } label: {
-                            NavigationLabel(text: "App Groups")
-                        }
+                    Button {
+                        mgr.fmNavPath.append(FMNavObj(url: FSURL.appGroup, isContainer: false, shouldGrant: false))
+                    } label: {
+                        NavigationLabel(text: "App Groups")
                     }
                 } header: {
                     HeaderLabel("Apps", symbol: "square.grid.2x2")
@@ -39,16 +57,18 @@ struct FMRootView: View {
                 
                 Section {
                     Button {
-                        mgr.fmNavPath.append(FMNavObj(url: FSURL.internalDaemons, isContainer: true, shouldGrant: false))
+                        mgr.fmNavPath.append(FMNavObj(url: FSURL.internalDaemons, isContainer: false, shouldGrant: false))
                     } label: {
                         NavigationLabel(text: "Daemon Containers")
                     }
-                    if raveSupported() || AppInfo.isDebug {
+                    
+                    if wqSupported() {
                         Button {
                             mgr.fmNavPath.append(FMNavObj(url: FSURL.systemData, isContainer: false, shouldGrant: true))
                         } label: {
                             NavigationLabel(text: "System Containers")
                         }
+                        
                         Button {
                             mgr.fmNavPath.append(FMNavObj(url: FSURL.sysGroup, isContainer: true, shouldGrant: false))
                         } label: {

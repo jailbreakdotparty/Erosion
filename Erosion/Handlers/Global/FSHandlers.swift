@@ -11,6 +11,11 @@ import UIKit
 let fsHandlers = FSHandlers()
 
 class FSHandlers {
+    func getDirPathsFM(_ path: String) -> [String] {
+        let items = (try? fm.contentsOfDirectory(atPath: path)) ?? []
+        return items.map { path + "/" + $0 }
+    }
+    
     func getDirPaths(_ path: String, maxInode: Int?) -> [String] { // put maxInode to nil to use baseline method (longer), otherwise uses specified, fallbacks to 7500000
         // skidded from worse_query. thx forcequit 1000x!!
         var plMaxInode: UInt64 = UInt64(maxInode ?? 7500000) // use inode passed to function, fallback to 7500000

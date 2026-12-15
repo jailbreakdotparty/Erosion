@@ -20,6 +20,9 @@ struct ErosionApp: App {
     @State private var currentTab = 0
     @Environment(\.openURL) var openURL
     
+    @AppStorage("ogMachineName") var ogMachineName = ""
+    @AppStorage("hasIdiotAcknowledgedThatTheyAreIdiotic") var hasIdiotAcknowledgedThatTheyAreIdiotic = false
+    
     init() {
         setvbuf(stdout, nil, _IONBF, 0)
         dup2(pipe.fileHandleForWriting.fileDescriptor, STDOUT_FILENO)
@@ -79,6 +82,7 @@ struct ErosionApp: App {
             }
             .environmentObject(mgr)
             .onAppear {
+                // setup logging + print app entry logs
                 pipe.fileHandleForReading.readabilityHandler = { fh in
                     let data = fh.availableData
                     
@@ -102,12 +106,42 @@ struct ErosionApp: App {
                 if !isSupported() && !AppInfo.isDebug {
                     Alertinator.shared.alert(title: "Your \(device.systemName) version is not supported!", body: AppMsg.unsupported, showCancel: false, actionLabel: "Exit", action: { exitinator() })
                 }
-                group = wq.getAppGroup()
-                if group == "group.com.jbdotparty.Erosion.WQ" && !AppInfo.isDebug {
-                    // Idiot checker - Skadz 2026-11-09
-                    Alertinator.shared.alert(title: "Using default App Group!", body: "Erosion was unable to detect its App Group ID and will be using a default value. The exploit will likely fail and tweaks will not work. If you are using LiveContainer or a paid/enterprise certificate, that is likely causing this issue. It is recommended to install Erosion using your own Apple ID and a reliable tool of choice. Please do not ask for support if things are not working.", showCancel: false, actionLabel: "I understand and will not complain.", action: {})
+                if ogMachineName.isEmpty {
+                    ogMachineName = machineName()
                 }
-                print("(wq) Using app group: \(group)")
+                // idiot chekcer
+                if wqSupported() {
+                    group = wq.getAppGroup()
+                    if group == "group.com.jbdotparty.Erosion.WQ" && !AppInfo.isDebug && !hasIdiotAcknowledgedThatTheyAreIdiotic {
+                        // Idiot checker - Skadz 2026-11-09
+                        Alertinator.shared.alert(title: "Using default App Group!", body: AppMsg.idiot, showCancel: false, actionLabel: "I understand and will not complain.", action: { hasIdiotAcknowledgedThatTheyAreIdiotic = true })
+                    }
+                    print("(wq) Using app group: \(group)")
+                }
+                // blobswap granting
+                if let bookmark = UserDefaults.standard.value(forKey: "carrierBM") as? Data {
+                    bs_set_carrier(bookmark)
+                    let _ = bs.grantAccess(FSPaths.containersRoot)
+                    let _ = bs.grantAccess(FSPaths.library)
+                    let _ = bs.grantAccess(FSPaths.media)
+                } else {
+                    let folderURL = URL.documentsDirectory.appendingPathComponent(".CarrierMarker_DoNotDelete")
+                    try? fm.createDirectory(at: folderURL, withIntermediateDirectories: true)
+                    
+                    let res = bs.setCarrier(folderURL)
+                    if res {
+                        let _ = bs.grantAccess(FSPaths.containersRoot)
+                        let _ = bs.grantAccess(FSPaths.library)
+                        let _ = bs.grantAccess(FSPaths.media)
+                    } else {
+                        Alertinator.shared.alert(title: "Failed to set carrier!", body: AppMsg.superIdiot, actionLabel: "I understand and will sign the app properly.", action: {})
+                    }
+                }
+                if mgr.pbContainerHash.isEmpty || mgr.mpContainerHash.isEmpty {
+                    let dirs = fsHandlers.getDirPathsFM(FSPaths.appContainers)
+                    mgr.pbContainerHash = fsHandlers.getContainerPath(dirs, forMatch: SysBID.poster, hashOnly: true) ?? ""
+                    mgr.mpContainerHash = fsHandlers.getContainerPath(dirs, forMatch: SysBID.phone, hashOnly: true) ?? ""
+                }
             }
             .task(priority: .background) {
                 await UpdateChecker.shared.getLatestUpdate()

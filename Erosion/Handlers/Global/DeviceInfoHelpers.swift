@@ -11,9 +11,17 @@ import UIKit
 
 let vrs = ProcessInfo.processInfo.operatingSystemVersion
 
-// rave is the internal codename for ios 27
-func raveSupported() -> Bool {
-    return vrs.majorVersion >= 27
+// why does this only check for 27.x? well, since worse_query had more limitiations on ios 26 than it did on 27, as it had less paths it could access.
+// this means that blobswap can be a direct replacement to worse_query for ios 26 devices!
+func wqSupported() -> Bool {
+    switch vrs.majorVersion {
+    case 27:
+        if vrs.minorVersion > 2 {
+            return buildNumber() == "24C5037i"
+        }
+        return true
+    default: return false
+    }
 }
 
 func isSupported() -> Bool {

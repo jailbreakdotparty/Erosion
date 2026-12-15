@@ -7,31 +7,13 @@
 
 import SwiftUI
 
-enum FolderType {
-    case normal, bundle, container
-}
-
-func getFolderType(url: URL) -> FolderType {
-    let parent = url.deletingLastPathComponent().path
-    
-    if parent == FSPaths.appBundles {
-        return .bundle
-    } else if parent == FSPaths.appContainers {
-        return .container
-    }
-    return .normal
-}
-
 // skidded from worse_query. thx forcequit 1000x!!
 func getBIDFromXattr(_ url: URL) -> String? {
     var buf = [CChar](repeating: 0, count: 512)
     let len = getxattr(url.path, "com.apple.containermanager.identifier", &buf, 511, 0, 0)
     
     if len < 0 {
-        // errno 93: attribute not found
-        if errno != 93 {
-            print("(fs) failed to read xattr: \(String(cString: strerror(errno))) (errno \(errno))")
-        }
+        //print("(fs) failed to read xattr: \(String(cString: strerror(errno))) (errno \(errno))")
         return nil
     }
     

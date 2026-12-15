@@ -27,11 +27,11 @@ struct TweaksView: View {
                 }
                 
                 Section {
-                    if raveSupported() || AppInfo.isDebug {
+                    if wqSupported() || AppInfo.isDebug {
                         NavigationLink("MobileGestalt", destination: GestaltView())
                         NavigationLink("Config Tweaks", destination: ConfigView())
+                        NavigationLink("File Operations", destination: OperationsView())
                     }
-                    NavigationLink("File Operations", destination: OperationsView())
                 } header: {
                     HeaderLabel("System", symbol: "gear")
                 }

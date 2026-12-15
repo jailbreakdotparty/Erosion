@@ -230,16 +230,6 @@ struct PosterBoardView: View {
     }
     
     private func applyObjects(_ objects: [TendiesObject]) -> (Bool, String) {
-        let descrTargets = Set(objects.map(\.targetDescr))
-        for descrTarget in descrTargets {
-            let target = "\(pbContainerPath)/\(descrTarget.path)"
-            let res = wq.grantAccess(path: target)
-            if !res.0 {
-                print("(mg) failed to grant access at \(target): \(res.2)")
-                return (false, res.2)
-            }
-        }
-        
         for object in objects {
             let container = "\(pbContainerPath)/\(object.targetDescr.path)"
             for descr in object.descrNames {
