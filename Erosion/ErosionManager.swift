@@ -26,6 +26,24 @@ enum AppMsg {
     static let unsupported = "We're sorry, but the exploits that Erosion rely on are patched in this version. Please exit the app."
 }
 
+enum FSPaths {
+    static let appContainers = "/var/mobile/Containers/Data/Application"
+    static let appBundles = "/var/containers/Bundle/Application"
+    static let containersRoot = "/var/mobile/Containers"
+    static let mediaRoot = "/var/mobile/Media"
+    static let library = "/var/mobile/Library"
+}
+
+enum FSURL {
+    static let appContainers = URL(fileURLWithPath: FSPaths.appContainers)
+    static let sysGroup = URL(fileURLWithPath: "/var/containers/Shared/SystemGroup")
+    static let configProfiles = FSURL.sysGroup.appendingPathComponent("systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles")
+    static let internalDaemons = URL(fileURLWithPath: "/var/mobile/Containers/Data/InternalDaemon")
+    static let appPlugins = URL(fileURLWithPath: "/var/mobile/Containers/Data/PluginKitPlugin")
+    static let appGroup = URL(fileURLWithPath: "/var/mobile/Containers/Shared/AppGroup")
+    static let systemData = URL(fileURLWithPath: "/var/containers/Data/System")
+}
+
 struct FMNavObj: Identifiable, Hashable {
     var id: String { url.path }
     let url: URL

@@ -51,17 +51,39 @@ struct ContentView: View {
                 if ogMachineName.isEmpty {
                     ogMachineName = machineName()
                 }
-                if mgr.pbContainerHash.isEmpty || mgr.mpContainerHash.isEmpty {
-                    DispatchQueue.global(qos: .userInitiated).async {
-                        mgr.isFetching = true
-                        let _ = getHashesRamp()
-                        mgr.isFetching = false
+                if let bookmark = UserDefaults.standard.value(forKey: "carrierBM") as? Data {
+                    bs_set_carrier(bookmark)
+                    let _ = bs.grantAccess(FSPaths.containersRoot)
+                } else {
+                    let folderURL = URL.documentsDirectory.appendingPathComponent("CarrierMarker_DoNotDelete")
+                    try? fm.createDirectory(at: folderURL, withIntermediateDirectories: true)
+                    
+                    let res = bs.setCarrier(folderURL)
+                    if res {
+                        let _ = bs.grantAccess(FSPaths.containersRoot)
+                    } else {
+                        Alertinator.shared.alert(title: "Failed to set carrier!", body: "Most tweaks will not work properly. There is a good chance you signed Erosion incorrectly", actionLabel: "I understand and will sign the app properly.", action: {})
                     }
+                }
+                if mgr.pbContainerHash.isEmpty || mgr.mpContainerHash.isEmpty {
+                    guard var dirs = try? fm.contentsOfDirectory(atPath: FSURL.appContainers.path) else {
+                        print("(bs) failed to get container hashes: couldn't get container directories.")
+                        return
+                    }
+                    dirs = dirs.map {
+                        FSURL.appContainers.path + "/" + $0
+                    }
+                    if fm.isWritableFile(atPath: dirs.first ?? "") {
+                        print("yeah it is writable so like, we should be good?")
+                    }
+                    mgr.pbContainerHash = fsHandlers.getContainerPath(dirs, forMatch: SysBID.poster, hashOnly: true) ?? ""
+                    mgr.mpContainerHash = fsHandlers.getContainerPath(dirs, forMatch: SysBID.phone, hashOnly: true) ?? ""
                 }
             }
         }
     }
     
+    /*
     func getHashesRamp(increment: Int = 2400000, maxAttempts: Int = 4) -> Bool {
         var currentInode = 100000
         for att in 1...maxAttempts {
@@ -76,6 +98,7 @@ struct ContentView: View {
         }
         return false
     }
+     */
 }
 
 #Preview {

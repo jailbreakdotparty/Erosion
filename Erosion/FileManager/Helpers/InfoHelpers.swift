@@ -24,27 +24,21 @@ func getFolderType(url: URL) -> FolderType {
 
 // skidded from worse_query. thx forcequit 1000x!!
 func getBIDFromXattr(_ url: URL) -> String? {
-    let handle = wq.grantAccess(path: url.path).1
+    var buf = [CChar](repeating: 0, count: 512)
+    let len = getxattr(url.path, "com.apple.containermanager.identifier", &buf, 511, 0, 0)
     
-    if handle > 0 {
-        var buf = [CChar](repeating: 0, count: 512)
-        let len = getxattr(url.path, "com.apple.containermanager.identifier", &buf, 511, 0, 0)
-        
-        if len < 0 {
-            // errno 93: attribute not found
-            if errno != 93 {
-                print("failed to read xattr: \(String(cString: strerror(errno))) (errno \(errno))")
-            }
-            return nil
+    if len < 0 {
+        // errno 93: attribute not found
+        if errno != 93 {
+            print("(fs) failed to read xattr: \(String(cString: strerror(errno))) (errno \(errno))")
         }
-        
-        let bid = String(cString: buf)
-        
-        wq.releaseHandle(handle)
-        
-        if !bid.isEmpty {
-            return bid
-        }
+        return nil
+    }
+    
+    let bid = String(cString: buf)
+    
+    if !bid.isEmpty {
+        return bid
     }
     return nil
 }

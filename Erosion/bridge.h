@@ -10,6 +10,7 @@
 
 #import "Libraries/libarchive/libarchive.h"
 #import "Exploits/worse_query.h"
+#import "Exploits/blob_swap.h"
 #import "Exploits/pathleak.h"
 #import <Foundation/Foundation.h>
 #import <CoreFoundation/CoreFoundation.h>
