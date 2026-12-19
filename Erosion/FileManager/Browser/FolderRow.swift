@@ -141,7 +141,8 @@ struct FolderRow: View {
         }
     }
     
+    // only necessary for systemgroup since there's not a full directory grant
     func isSysGroupRoot() -> Bool {
-        return file.fileURL.path.contains(FSURL.sysGroup.path) && file.fileURL.deletingLastPathComponent().lastPathComponent == "SystemGroup"
+        return file.fileURL.path.contains(FSURL.sysGroup.path)
     }
 }

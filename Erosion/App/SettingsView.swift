@@ -61,7 +61,8 @@ struct SettingsView: View {
                     LinkCreditCell(image: Image("skadz108"), name: "Skadz", description: "Project maintainer and developer, various fixes and backend work.", url: "https://github.com/skadz108")
                     LinkCreditCell(image: Image("forcequit"), name: "forcequit", description: "worse_query sandbox escape and container enumeration strategy.", url: "https://github.com/forcequitOS")
                     LinkCreditCell(image: Image("0xjohnny"), name: "0xjohnny", description: "worse_query sandbox escape.", url: "https://github.com/0xjohnnydev")
-                    LinkCreditCell(image: Image("rooootdev"), name: "rooootdev", description: "Various backend components.", url: "https://github.com/rooootdev")
+                    LinkCreditCell(image: Image("rooootdev"), name: "rooootdev", description: "blobswap, various backend components.", url: "https://github.com/rooootdev")
+                    LinkCreditCell(image: Image("lostfnm"), name: "lostfnm", description: "hotd0g sandbox escape.", url: "https://github.com/lostfnm")
                     LinkCreditCell(image: Image("neonmodder123"), name: "neonmodder123", description: "Developed WebView respring method.", url: "https://github.com/neonmodder123")
                 } header: {
                     HeaderLabel("Credits", symbol: "star")
@@ -85,8 +86,8 @@ struct SettingsView: View {
 struct AcknowledgementsView: View {
     var body: some View {
         List {
-            NavigationLink("worse_query") {
-                AckDetailView(label: "worse_query", fileName: "worse_query_LICENSE")
+            NavigationLink("worse_query, hotd0g, and blobswap") {
+                AckDetailView(label: "worse_query, hotd0g, and blobswap", fileName: "worse_query_LICENSE")
             }
             NavigationLink("PrivateKits") {
                 AckDetailView(label: "PrivateKits", fileName: "PrivateKits_LICENSE")

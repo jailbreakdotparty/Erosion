@@ -299,11 +299,14 @@ struct FileBrowserView: View {
             } else {
                 if shouldGrant {
                     let res = wq.grantAccess(path: path.path)
+                    loadFilesFromPath()
+                    /*
                     if res.0 {
                         loadFilesFromPath()
                     } else {
                         currentState = .noPerms
                     }
+                     */
                 } else {
                     loadFilesFromPath()
                 }
@@ -454,14 +457,14 @@ extension View {
     func adaptiveListMargin() -> some View {
         if #available(iOS 19.0, *) {
             self.contentMargins(.top, 1)
-        }
+        } else { self.contentMargins(.top, 1) }
     }
     
     @ViewBuilder
     func adaptiveNavTitle(_ bool: Bool, value1: String, value2: String) -> some View {
         if #available(iOS 19.0, *) {
             self.navigationSubtitle(bool ? value1 : value2)
-        }
+        } else { self }
     }
 }
 
