@@ -405,9 +405,9 @@ struct GestaltView: View {
                 print("[*] successfully overwrote mobilegestalt!")
                 Haptic.shared.play(.soft)
                 if autoRespring || isFromSheet {
-                    mgr.shouldRespring = true
+                    respring()
                 } else {
-                    Alertinator.shared.alert(title: "Successfully appiled MobileGestalt tweaks!", body: AppMsg.applied + (store.isEnabled([MGKey.appIntell]) ? " You'll have to reboot your device if you want to use Apple Intelligence." : ""), actionLabel: "Respring", action: { mgr.shouldRespring = true })
+                    Alertinator.shared.alert(title: "Successfully appiled MobileGestalt tweaks!", body: AppMsg.applied + (store.isEnabled([MGKey.appIntell]) ? " You'll have to reboot your device if you want to use Apple Intelligence." : ""), actionLabel: "Respring", action: { respring() })
                 }
             } else {
                 throw "overwrite failed!"

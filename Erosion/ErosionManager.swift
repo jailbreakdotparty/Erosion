@@ -18,6 +18,7 @@ enum AppURL {
     static let pb = URL.documentsDirectory.appendingPathComponent("PosterBoard")
     static let pbFolders = AppURL.pb.appendingPathComponent("Wallpapers")
     static let ps = URL.documentsDirectory.appendingPathComponent("Passcode Themes")
+    static let backups = FSURL.library.appendingPathComponent(".DONOTDELETE_ErosionBackups")
 }
 
 enum AppMsg {
@@ -26,6 +27,23 @@ enum AppMsg {
     static let unsupported = "We're sorry, but the exploits that Erosion rely on are patched in this version. Please exit the app."
     static let idiot = "Erosion was unable to detect its App Group ID and will be using a default value. worse_query will likely fail and some tweaks will not work. If you are using LiveContainer or a paid/enterprise certificate, that is likely causing this issue. It is recommended to install Erosion using your own Apple ID and a reliable tool of choice. Please do not ask for support if things are not working."
     static let superIdiot = "Most tweaks will not work properly. There is a good chance that you signed Erosion with a certificate that does not have the Siri entitlement. It is recommended to install Erosion using your own Apple ID and a reliable tool of choice. Please do not ask for support if things are not working."
+    
+    static let applyHeader = "Applied tweak successfully!"
+    static let revertHeader = "Reverted tweak successfully!"
+    static let respring = "Respring your device for changes to take effect."
+    static let reboot = "Reboot your device for changes to take effect."
+    
+    static let applyFailedHeader = "Failed to apply tweak!"
+    static let applyFailed = "Restart the app and try again. If this issue persists, try rebooting your device or reinstalling Blade."
+    static let revertFailedHeader = "Failed to revert tweak!"
+    
+    static let tweakFailedInitHeader = "Failed to prepare tweak!"
+    static let tweakFailedInit = "This tweak will not function properly. It is recommended that you restart the app."
+    
+    static let checkLogs = "Check logs for more detailed information."
+    
+    static let imprtFailedHeader = "Failed to import file!"
+    static let imprtFailed = "Ensure that the file you imported is not corrupted and try again."
 }
 
 enum FSPaths {
@@ -56,6 +74,11 @@ struct FMNavObj: Identifiable, Hashable {
     let url: URL
     let isContainer: Bool
     let shouldGrant: Bool
+}
+
+func respring() {
+    @StateObject var mgr = ErosionManager.shared
+    mgr.shouldRespring = true
 }
 
 final class ErosionManager: ObservableObject {

@@ -27,10 +27,14 @@ struct TweaksView: View {
                 }
                 
                 Section {
-                    if wqSupported() || AppInfo.isDebug {
+                    if wqSupported() {
                         NavigationLink("MobileGestalt", destination: GestaltView())
                         NavigationLink("Config Tweaks", destination: ConfigView())
                         NavigationLink("File Operations", destination: OperationsView())
+                    }
+                    if librarySupported() {
+                        NavigationLink("Liquid Glass", destination: LiquidGlassView())
+                        NavigationLink("Preferences", destination: PrefsView())
                     }
                 } header: {
                     HeaderLabel("System", symbol: "gear")

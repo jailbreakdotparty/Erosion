@@ -21,7 +21,7 @@ struct ErosionApp: App {
     @Environment(\.openURL) var openURL
     
     @AppStorage("ogMachineName") var ogMachineName = ""
-    @AppStorage("hasIdiotAcknowledgedThatTheyAreIdiotic") var hasIdiotAcknowledgedThatTheyAreIdiotic = false
+    @AppStorage("firstLaunch") var firstLaunch = true
     
     init() {
         setvbuf(stdout, nil, _IONBF, 0)
@@ -112,9 +112,9 @@ struct ErosionApp: App {
                 // idiot chekcer
                 if wqSupported() {
                     group = wq.getAppGroup()
-                    if group == "group.com.jbdotparty.Erosion.WQ" && !AppInfo.isDebug && !hasIdiotAcknowledgedThatTheyAreIdiotic {
+                    if group == "group.com.jbdotparty.Erosion.WQ" && !AppInfo.isDebug && firstLaunch {
                         // Idiot checker - Skadz 2026-11-09
-                        Alertinator.shared.alert(title: "Using default App Group!", body: AppMsg.idiot, showCancel: false, actionLabel: "I understand and will not complain.", action: { hasIdiotAcknowledgedThatTheyAreIdiotic = true })
+                        Alertinator.shared.alert(title: "Using default App Group!", body: AppMsg.idiot, showCancel: false, actionLabel: "I understand and will not complain.", action: { })
                     }
                     print("(wq) Using app group: \(group)")
                 }
@@ -142,6 +142,10 @@ struct ErosionApp: App {
                     mgr.pbContainerHash = fsHandlers.getContainerPath(dirs, forMatch: SysBID.poster, hashOnly: true) ?? ""
                     mgr.mpContainerHash = fsHandlers.getContainerPath(dirs, forMatch: SysBID.phone, hashOnly: true) ?? ""
                 }
+                if firstLaunch {
+                    try? fm.createDirectoryIfNeeded(at: AppURL.backups)
+                }
+                firstLaunch = false
             }
             .task(priority: .background) {
                 await UpdateChecker.shared.getLatestUpdate()

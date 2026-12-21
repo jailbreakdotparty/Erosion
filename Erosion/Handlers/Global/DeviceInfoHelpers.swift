@@ -24,6 +24,14 @@ func wqSupported() -> Bool {
     }
 }
 
+// ios 18 and below do not support getting access to /var/mobile/Library, so a gate like this is needed.
+func librarySupported() -> Bool {
+    switch vrs.majorVersion {
+    case 26, 27: return true
+    default: return false
+    }
+}
+
 func isSupported() -> Bool {
     switch vrs.majorVersion {
     case 26:

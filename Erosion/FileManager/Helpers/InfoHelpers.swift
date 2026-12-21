@@ -9,12 +9,12 @@ import SwiftUI
 
 // skidded from worse_query. thx forcequit 1000x!!
 func getBIDFromXattr(_ url: URL) -> String? {
-    print("(fs) attempting to get xattr for \(url.path)...")
+    //print("(fs) attempting to get xattr for \(url.path)...")
     var buf = [CChar](repeating: 0, count: 512)
     let len = getxattr(url.path, doubleSysVrs() >= 27.2 ? "com.apple.containermanager.identity" : "com.apple.containermanager.identifier", &buf, 511, 0, 0)
     
     if len < 0 {
-        print("(fs) failed to read xattr: \(String(cString: strerror(errno))) (errno \(errno))")
+        //print("(fs) failed to read xattr: \(String(cString: strerror(errno))) (errno \(errno))")
         return nil
     }
     

@@ -25,7 +25,7 @@ struct ContentView: View {
                 
                 Section {
                     Button("Respring") {
-                        mgr.shouldRespring = true
+                        respring()
                     }
                 } header: {
                     HeaderLabel("Actions", symbol: "gear")
