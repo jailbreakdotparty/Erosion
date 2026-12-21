@@ -14,39 +14,62 @@ enum GPURL {
 }
 
 enum GPKey {
-    // liquid glass
+    // liquid glass (only works on 26)
     static let lgFallback = "SolariumForceFallback"
     static let lgDisable = "com.apple.SwiftUI.DisableSolarium"
-    
+
     static let lgSpecMot = "SBDisableSpecularEverywhereUsingLSSAssertion"
     static let lgOutRefr = "SolariumDisableOuterRefraction"
     static let lgHDR = "SolariumAllowHDR"
-    
+
     static let lgIgnoreAppBuild = "com.apple.SwiftUI.IgnoreSolariumLinkedOnCheck"
     static let lgClock = "SBDisallowGlassTime"
     static let lgDock = "SBDisableGlassDock"
-    
-    // user interface
+
+    // time format
+    static let timeFormat = "AppleICUTimeFormatStrings"
+
+    // home screen
+    static let iconFlyIn = "SBDisableIconFlyInAnimation"
+    static let iconParallax = "SBDisableParallax"
+    static let sbClockSec = "SBDisableClockIconSecondsHand"
+    static let sbHiddenIcons = "SBIconVisibility"
+
+    // lock screen & layout
+    static let glassButtons = "SBDisallowGlassButtons"
+    static let notifs = "SBHideNotifications"
+    static let authLine = "SBShowAuthenticationEngineeringUI"
     static let rtl = "NSForceRightToLeftWritingDirection"
     static let ltr = "NSForceLeftToRightWritingDirection"
-    static let uiBuildNum = "UIStatusBarShowBuildVersion"
-    static let sbClockSec = "SBDisableClockIconSecondsHand"
 
-    // system behavior
-    static let sbHiddenIcons = "SBIconVisibility"
-    static let metalHud = "MetalForceHudEnabled"
-    static let spotlightWeb = "SBSearchDisabledDomains"
+    // status bar
+    static let uiBuildNum = "UIStatusBarShowBuildVersion"
+    static let overrides = "SBShowStatusBarOverridesForRecording"
+    static let rsrp = "SBShowRSSI"
+    static let islandDisable = "SBSuppressDynamicIslandCompletely"
+    static let breadcrumb = "SBNeverBreadcrumb"
+    
+    // overlays
     static let droplets = "SBHardwareButtonHintDropletsAlwaysVisibleInSnapshots"
+    static let metalHud = "MetalForceHudEnabled"
     static let keyFlick = "GesturesEnabled"
 
-    // debug
+    // locking behavior
+    static let autoDim = "SBDisableAutoDim"
+    static let autoDimAC = "SBDontDimOrLockOnAC"
+    static let autoLockRespring = "SBDontLockAfterCrash"
+    static let dontLockEver = "SBDontLockEver"
+
+    // system behavior
+    static let forceLandscapeApps = "SBLandscapeOverrideEnabled"
+    static let lpAlerts = "SBHideLowPowerAlerts"
+    static let actionButtonCapture = "SBSimulateCaptureButtonUsingActionButton"
+
+    // debugging
     static let dbgMessages = "iMessageDiagnosticsEnabled"
     static let dbgContinuity = "IDSDiagnosticsEnabled"
     static let dbgFaceTime = "VCDiagnosticsEnabled"
     static let acccessoryDev = "AccessoryDeveloperEnabled"
-    
-    // date format
-    static let timeFormat = "AppleICUTimeFormatStrings"
 }
 
 final class GPStore: ObservableObject {

@@ -34,6 +34,7 @@ struct LiquidGlassView: View {
             Section {
                 Toggle("Disable Clock Glass", isOn: gp.keyBinding([GPKey.lgClock]))
                 Toggle("Disable Dock Glass", isOn: gp.keyBinding([GPKey.lgDock]))
+                Toggle("Disable Glassy LS Buttons", isOn: gp.keyBinding([GPKey.glassButtons]))
                 Toggle("Ignore App Build Check", isOn: gp.keyBinding([GPKey.lgIgnoreAppBuild]))
             } header: {
                 HeaderLabel("Global Interface", symbol: "globe")

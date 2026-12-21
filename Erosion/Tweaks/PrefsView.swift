@@ -25,20 +25,54 @@ struct PrefsView: View {
                 }
                 
                 Section {
-                    Toggle("Right-To-Left Layout", isOn: gp.keyBinding([GPKey.rtl]))
-                    Toggle("Left-To-Right Layout", isOn: gp.keyBinding([GPKey.ltr]))
-                    Toggle("Show Build Number in Status Bar", isOn: gp.keyBinding([GPKey.uiBuildNum]))
+                    Toggle("Disable Icon Fly-In", isOn: gp.keyBinding([GPKey.iconFlyIn]))
+                    Toggle("Disable Icon Parallax", isOn: gp.keyBinding([GPKey.iconParallax]))
                     Toggle("Disable Seconds on Clock Icon", isOn: gp.keyBinding([GPKey.sbClockSec]))
+                    Toggle("Show Hidden Applications", isOn: gp.keyBinding([GPKey.sbHiddenIcons]))
                 } header: {
-                    HeaderLabel("User Interface", symbol: "iphone")
+                    HeaderLabel("Home Screen", symbol: "house")
                 }
                 
                 Section {
-                    Toggle("Show Hidden Applications", isOn: gp.keyBinding([GPKey.sbHiddenIcons]))
+                    Toggle("Disable Notifications", isOn: gp.keyBinding([GPKey.notifs]))
+                    Toggle("Show Authentication Line", isOn: gp.keyBinding([GPKey.authLine]))
+                    Toggle("Right-To-Left Layout", isOn: gp.keyBinding([GPKey.rtl]))
+                    Toggle("Left-To-Right Layout", isOn: gp.keyBinding([GPKey.ltr]))
+                } header: {
+                    HeaderLabel("Lock Screen & Layout", symbol: "lock.iphone")
+                }
+                
+                Section {
+                    Toggle("Show Build Number in Status Bar", isOn: gp.keyBinding([GPKey.uiBuildNum]))
+                    Toggle("Show Wi-Fi RSRP", isOn: gp.keyBinding([GPKey.rsrp]))
+                    Toggle("Hide Breadcrumbs", isOn: gp.keyBinding([GPKey.breadcrumb]))
+                    Toggle("Hide Dynamic Island", isOn: gp.keyBinding([GPKey.islandDisable]))
+                    Toggle("Show Recording Overrides", isOn: gp.keyBinding([GPKey.overrides]))
+                } header: {
+                    HeaderLabel("Status Bar", symbol: "wifi")
+                }
+                
+                Section {
+                    Toggle("Show Button Droplets in Screenshots", isOn: gp.keyBinding([GPKey.droplets]))
                     Toggle("Metal HUD Debugging", isOn: gp.keyBinding([GPKey.metalHud]))
-                    Toggle("Disable Spolight Website Searching", isOn: gp.keyBinding([GPKey.spotlightWeb]))
-                    if vrs.majorVersion >= 18 { Toggle("Show Button Droplets in Screenshots", isOn: gp.keyBinding([GPKey.droplets])) }
                     if doubleSysVrs() == 26.0 || doubleSysVrs() == 19.0 { Toggle("Enable Keyflick Gestures", isOn: gp.keyBinding([GPKey.keyFlick])) }
+                } header: {
+                    HeaderLabel("Overlays", symbol: "square.on.square.intersection.dashed")
+                }
+                
+                Section {
+                    Toggle("Disable Auto-Dim", isOn: gp.keyBinding([GPKey.autoDim]))
+                    Toggle("Disable Auto-Dim on AC", isOn: gp.keyBinding([GPKey.autoDimAC]))
+                    Toggle("Don't Lock after Respring", isOn: gp.keyBinding([GPKey.autoLockRespring]))
+                    Toggle("Disable Locking Permanently", isOn: gp.keyBinding([GPKey.dontLockEver]))
+                } header: {
+                    HeaderLabel("Locking Behavior", symbol: "lock")
+                }
+                
+                Section {
+                    Toggle("Force Landscape Apps", isOn: gp.keyBinding([GPKey.forceLandscapeApps]))
+                    Toggle("Disable LPM Alerts", isOn: gp.keyBinding([GPKey.lpAlerts]))
+                    Toggle("Action Button behaves as Camera Control", isOn: gp.keyBinding([GPKey.actionButtonCapture]))
                 } header: {
                     HeaderLabel("System Behavior", symbol: "cpu")
                 }
