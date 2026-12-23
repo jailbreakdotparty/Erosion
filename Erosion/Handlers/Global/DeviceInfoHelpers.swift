@@ -54,6 +54,14 @@ func isSupported() -> Bool {
      */
 }
 
+func isDuo() -> Bool {
+    return machineName() == "iPhone19,4"
+}
+
+func isPad() -> Bool {
+    return UIDevice.current.userInterfaceIdiom == .pad
+}
+
 func doubleSysVrs() -> Double {
     let pieces = [String(vrs.majorVersion), String(vrs.minorVersion)]
     let combined = pieces.joined(separator: ".")
@@ -79,8 +87,4 @@ func buildNumber() -> String {
         return buildNum
     }
     return "Unknown"
-}
-
-func isPad() -> Bool {
-    return UIDevice.current.userInterfaceIdiom == .pad
 }

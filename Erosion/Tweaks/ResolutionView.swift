@@ -74,13 +74,15 @@ struct ResolutionView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(role: .destructive) {
-                    do {
-                        try rs.revert()
-                        Alertinator.shared.alert(title: AppMsg.revertHeader, body: AppMsg.respring, actionLabel: "Respring", action: { respring() })
-                    } catch {
-                        print("(gp) failed to revert tweaks: \(error)")
-                        Alertinator.shared.alert(title: AppMsg.revertFailedHeader, body: AppMsg.applyFailed)
-                    }
+                    Alertinator.shared.alert(title: AppMsg.confirmRevert, actionLabel: "Revert", action: {
+                        do {
+                            try rs.revert()
+                            Alertinator.shared.alert(title: AppMsg.revertHeader, body: AppMsg.respring, actionLabel: "Respring", action: { respring() })
+                        } catch {
+                            print("(gp) failed to revert tweaks: \(error)")
+                            Alertinator.shared.alert(title: AppMsg.revertFailedHeader, body: AppMsg.applyFailed)
+                        }
+                    })
                 } label: {
                     Label("Revert", systemImage: "gobackward")
                         .labelStyle(.iconOnly)

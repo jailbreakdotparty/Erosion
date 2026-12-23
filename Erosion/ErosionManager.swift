@@ -29,6 +29,7 @@ enum AppMsg {
     static let superIdiot = "Most, if not, all tweaks will not work properly. There is a good chance that you signed Erosion with a certificate that does not have the Siri entitlement. It is recommended to install Erosion using your own Apple ID and a reliable tool of choice. Please do not ask for support if things are not working."
     static let understandWillStayQuiet = "I understand and will not complain."
     
+    static let confirmRevert = "Are you sure you'd like to revert this tweak?"
     static let applyHeader = "Applied tweak successfully!"
     static let revertHeader = "Reverted tweak successfully!"
     static let respring = "Respring your device for changes to take effect."
@@ -36,7 +37,7 @@ enum AppMsg {
     static let respringButMaybeReboot = "Respring your device for changes to take effect. If they do not, reboot your device."
     
     static let applyFailedHeader = "Failed to apply tweak!"
-    static let applyFailed = "Restart the app and try again. If this issue persists, try rebooting your device or reinstalling Blade."
+    static let applyFailed = "Restart the app and try again. If this issue persists, try rebooting your device or reinstalling Erosion."
     static let revertFailedHeader = "Failed to revert tweak!"
     
     static let tweakFailedInitHeader = "Failed to prepare tweak!"

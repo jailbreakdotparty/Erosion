@@ -15,7 +15,7 @@ enum RSURL {
 
 enum RSMsg {
     static let applyWarn = "If your device does not seem to turn back on after respringing, don't panic! Force-reboot your iPhone, and then go into Erosion immediately after and revert the tweak.\n\nYour resolution, regardless, will revert after rebooting. Respring to bring it back."
-    static let customResWarn = "Setting a custom resolution is very dangerous! Incorrect values can cause your device to not display anything after a reboot."
+    static let customResWarn = "Setting a custom resolution is very dangerous! Incorrect values can cause your device to not display anything after a respring."
 }
 
 struct ResOption: Identifiable, Hashable {

@@ -14,7 +14,7 @@ public class Alertinator {
     
     var alertController: UIAlertController?
     
-    public func alert(title: String, body: String, showCancel: Bool = true) {
+    public func alert(title: String, body: String? = nil, showCancel: Bool = true) {
         Task { @MainActor in
             alertController = UIAlertController(title: title, message: body, preferredStyle: .alert)
             if showCancel {
@@ -25,7 +25,7 @@ public class Alertinator {
         }
     }
     
-    public func alert(title: String, body: String, showCancel: Bool = true, actionLabel: String = "OK", action: @escaping () -> Void) {
+    public func alert(title: String, body: String? = nil, showCancel: Bool = true, actionLabel: String = "OK", action: @escaping () -> Void) {
         Task { @MainActor in
             alertController = UIAlertController(title: title, message: body, preferredStyle: .alert)
             alertController?.addAction(.init(title: actionLabel, style: .default) { _ in

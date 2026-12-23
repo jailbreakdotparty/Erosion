@@ -30,7 +30,7 @@ struct TweaksView: View {
                 if librarySupported() {
                     Section {
                         NavigationLink("Preferences", destination: PrefsView())
-                        if UIDevice.current.userInterfaceIdiom == .phone && machineName() != "iPhone19,4" { NavigationLink("Resolution", destination: ResolutionView()) }
+                        if !isPad() && !isDuo() { NavigationLink("Resolution", destination: ResolutionView()) }
                         if wqSupported() {
                             NavigationLink("MobileGestalt", destination: GestaltView())
                             NavigationLink("Config Tweaks", destination: ConfigView())

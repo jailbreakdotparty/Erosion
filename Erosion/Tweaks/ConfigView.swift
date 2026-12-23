@@ -14,7 +14,6 @@ enum CNURL {
 
 enum CNMsg {
     static var supWarning = "If your device is already MDM-configured, do NOT use this tweak! Additionally, you may see a setup screen after respringing. Use at your own risk."
-    static var resetInfo = "Your footnote will be removed and your device will be unsupervised."
     static var applied = "If no changes appear immediately, then it is recommended to respring."
 }
 
@@ -90,7 +89,7 @@ struct ConfigView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button {
-                            Alertinator.shared.alert(title: "Are you sure you'd like to reset your tweaks?", body: CNMsg.resetInfo, actionLabel: "Confirm", action: {
+                            Alertinator.shared.alert(title: AppMsg.confirmRevert, actionLabel: "Revert", action: {
                                 reset()
                             })
                         } label: {

@@ -39,7 +39,7 @@ struct ErosionApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if UIDevice.current.userInterfaceIdiom == .pad {
+                if isPad() {
                     NavigationSplitView(columnVisibility: $columnVis, preferredCompactColumn: $preferredCompCol) {
                         ContentView()
                             .scrollContentBackground(.hidden)

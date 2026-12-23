@@ -17,7 +17,7 @@ struct LiquidGlassView: View {
                 Section {
                     LiquidGlassPreview(lgDisabled: gp.keyBinding([GPKey.lgDisable]), lgFallback: gp.keyBinding([GPKey.lgFallback]))
                         .listRowInsets(EdgeInsets())
-                    Toggle("Disable Liquid Glass", isOn: gp.keyBinding([GPKey.lgDisable])).disabled(gp.boolVal(GPKey.lgFallback))
+                    if vrs.minorVersion == 0 { Toggle("Disable Liquid Glass", isOn: gp.keyBinding([GPKey.lgDisable])).disabled(gp.boolVal(GPKey.lgFallback)) }
                     Toggle("Liquid Glass Fallback", isOn: gp.keyBinding([GPKey.lgFallback])).disabled(gp.boolVal(GPKey.lgDisable))
                 }
             }
@@ -45,13 +45,15 @@ struct LiquidGlassView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(role: .destructive) {
-                    do {
-                        try gp.revert()
-                        Alertinator.shared.alert(title: AppMsg.revertHeader, body: AppMsg.respring, actionLabel: "Respring", action: { respring() })
-                    } catch {
-                        print("(gp) failed to revert tweaks: \(error)")
-                        Alertinator.shared.alert(title: AppMsg.revertFailedHeader, body: AppMsg.applyFailed)
-                    }
+                    Alertinator.shared.alert(title: AppMsg.confirmRevert + " This will also reset your preferences tweaks.", actionLabel: "Revert", action: {
+                        do {
+                            try gp.revert()
+                            Alertinator.shared.alert(title: AppMsg.revertHeader, body: AppMsg.respring, actionLabel: "Respring", action: { respring() })
+                        } catch {
+                            print("(gp) failed to revert tweaks: \(error)")
+                            Alertinator.shared.alert(title: AppMsg.revertFailedHeader, body: AppMsg.applyFailed)
+                        }
+                    })
                 } label: {
                     Label("Revert", systemImage: "gobackward")
                         .labelStyle(.iconOnly)

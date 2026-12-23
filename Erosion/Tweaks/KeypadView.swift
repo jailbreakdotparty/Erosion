@@ -68,12 +68,12 @@ struct KeypadView: View {
                 Button {
                     let res = kpMgr.applyKeypadItems()
                     if res {
-                        Alertinator.shared.alert(title: "Successfully applied custom keypads!", body: KPMsg.applyComp, actionLabel: "Open Phone", action: {
+                        Alertinator.shared.alert(title: AppMsg.applyHeader, body: KPMsg.applyComp, actionLabel: "Open Phone", action: {
                             openApp(withBID: SysBID.phone)
                         })
                         Haptic.shared.play(.soft)
                     } else {
-                        Alertinator.shared.alert(title: "Failed to apply custom keypads!", body: AppMsg.opFailed)
+                        Alertinator.shared.alert(title: AppMsg.applyFailedHeader, body: AppMsg.applyFailed)
                     }
                 } label: {
                     Image(systemName: "checkmark")
@@ -113,14 +113,14 @@ struct KeypadView: View {
                         Label("Clear Keys", systemImage: "xmark")
                     }
                     Button(role: .destructive) {
-                        Alertinator.shared.alert(title: "Are you sure you'd like to reset your keys?", body: KPMsg.resetWarn, actionLabel: "Confirm", action: {
+                        Alertinator.shared.alert(title: AppMsg.confirmRevert, body: KPMsg.resetWarn, actionLabel: "Confirm", action: {
                             let res = kpMgr.resetKeypadItems()
                             if res {
                                 kpMgr.mpKeypad = emptyKeypadArray
                                 kpMgr.getCurrentKeypads()
-                                Alertinator.shared.alert(title: "Successfully reset dialer keys!", body: KPMsg.applyComp)
+                                Alertinator.shared.alert(title: AppMsg.revertHeader, body: KPMsg.applyComp)
                             } else {
-                                Alertinator.shared.alert(title: "Failed to reset dialer keys!", body: AppMsg.opFailed)
+                                Alertinator.shared.alert(title: AppMsg.revertFailedHeader, body: AppMsg.applyFailed)
                             }
                         })
                     } label: {

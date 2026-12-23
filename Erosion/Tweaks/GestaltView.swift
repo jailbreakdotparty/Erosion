@@ -190,7 +190,7 @@ struct GestaltView: View {
                     if machineName().contains("iPad") || mgOverrideGates {
                         PlainToggle("Enable Stage Manager", isOn: store.mgKeyBinding([MGKey.stageMgr]))
                     }
-                    if store.strVal(forKey: MGKey.deviceClass) == "iPhone" || mgOverrideGates {
+                    if (store.strVal(forKey: MGKey.deviceClass) == "iPhone" || mgOverrideGates) && !isDuo() {
                         PlainToggle("Enable iPadOS UI", infoType: .warning, infoMessage: MGMsg.ipadOS, isOn: store.mgTrollPadBinding())
                     }
                 } header: {
@@ -203,7 +203,9 @@ struct GestaltView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button {
-                            mgRevert()
+                            Alertinator.shared.alert(title: AppMsg.confirmRevert, actionLabel: "Revert", action: {
+                                mgRevert()
+                            })
                         } label: {
                             Label("Revert Tweaks", systemImage: "xmark")
                         }
@@ -217,7 +219,7 @@ struct GestaltView: View {
                                     Alertinator.shared.alert(title: "Successfully reset MobileGestalt!", body: MGMsg.mgResetComp, showCancel: false, actionLabel: "Exit App", action: { exitinator() })
                                 } catch {
                                     print("(mg) failed to reset mobilegestalt: \(error.localizedDescription)")
-                                    Alertinator.shared.alert(title: "Failed to reset MobileGestalt!", body: AppMsg.opFailed)
+                                    Alertinator.shared.alert(title: AppMsg.revertFailedHeader, body: AppMsg.applyFailed)
                                 }
                             })
                         } label: {
@@ -301,7 +303,7 @@ struct GestaltView: View {
                             }
                             .buttonStyle(ConfirmButtonStyle())
                             .padding(.horizontal, 30)
-                            .padding(.bottom, device.userInterfaceIdiom == .pad ? 25 : 0)
+                            .padding(.bottom, isPad() ? 25 : 0)
                             .disabled(!idiotButtonTimerComplete)
                         }
                     }
@@ -322,13 +324,6 @@ struct GestaltView: View {
             }
             .onAppear {
                 store.mgCurrentDict = mgLoadData()
-                let isWritable = fm.isWritableFile(atPath: MGURL.fsGestaltURL.path)
-                if !isWritable {
-                    let res = wq.grantAccess(path: MGURL.fsGestaltURL.deletingLastPathComponent().path)
-                    if !res.0 {
-                        Alertinator.shared.alert(title: "Failed to get write access to MobileGestalt!", body: "Tweaks will NOT apply. Maybe try restarting the app?")
-                    }
-                }
             }
         }
     }
@@ -366,11 +361,18 @@ struct GestaltView: View {
                 mgProductType = cacheExtra[MGKey.prodType] as? String ?? machineName()
             }
             
+            let isWritable = fm.isWritableFile(atPath: MGURL.fsGestaltURL.path)
+            if !isWritable {
+                let res = wq.grantAccess(path: MGURL.fsGestaltURL.deletingLastPathComponent().path)
+                if !res.0 {
+                    throw "failed to get write access!"
+                }
+            }
+            
             return currentDict
         } catch {
             print("(mg) failed to get mobilegestalt: \(error.localizedDescription)")
-            Haptic.shared.play(.heavy)
-            Alertinator.shared.alert(title: "Failed to get MobileGestalt!", body: "Tweaks will not work properly. Please leave this page.", showCancel: false, actionLabel: "Exit", action: { dismiss() })
+            Alertinator.shared.alert(title: AppMsg.tweakFailedInitHeader, body: AppMsg.tweakFailedInit, showCancel: false, actionLabel: "Cancel", action: { dismiss() })
         }
         
         return [:]
@@ -407,14 +409,14 @@ struct GestaltView: View {
                 if autoRespring || isFromSheet {
                     respring()
                 } else {
-                    Alertinator.shared.alert(title: "Successfully appiled MobileGestalt tweaks!", body: AppMsg.applied + (store.isEnabled([MGKey.appIntell]) ? " You'll have to reboot your device if you want to use Apple Intelligence." : ""), actionLabel: "Respring", action: { respring() })
+                    Alertinator.shared.alert(title: AppMsg.applyHeader, body: AppMsg.applied + (store.isEnabled([MGKey.appIntell]) ? " You'll have to reboot your device if you want to use Apple Intelligence." : ""), actionLabel: "Respring", action: { respring() })
                 }
             } else {
                 throw "overwrite failed!"
             }
         } catch {
             print("(mg) failed to apply mobilegestalt: \(error.localizedDescription)")
-            Alertinator.shared.alert(title: "Failed to apply MobileGestalt!", body: "Error: \(error.localizedDescription)")
+            Alertinator.shared.alert(title: AppMsg.applyFailedHeader, body: AppMsg.applyFailed)
         }
     }
     
@@ -433,13 +435,13 @@ struct GestaltView: View {
                 if let dict = NSMutableDictionary(contentsOf: MGURL.savedGestaltURL) {
                     store.mgCurrentDict = dict
                 }
-                Alertinator.shared.alert(title: "Successfully reverted MobileGestalt tweaks!", body: MGMsg.revertComp)
+                Alertinator.shared.alert(title: AppMsg.revertHeader, body: AppMsg.respringButMaybeReboot, actionLabel: "Respring", action: { respring() })
             } else {
                 throw "overwrite failed!"
             }
         } catch {
             print("(mg) failed to revert mobilegestalt: \(error.localizedDescription)")
-            Alertinator.shared.alert(title: "Failed to revert MobileGestalt!", body: AppMsg.opFailed)
+            Alertinator.shared.alert(title: AppMsg.revertFailedHeader, body: AppMsg.applyFailed)
         }
     }
 }

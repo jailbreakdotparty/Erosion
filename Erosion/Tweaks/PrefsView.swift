@@ -22,6 +22,8 @@ struct PrefsView: View {
                     }
                 } header: {
                     HeaderLabel("Time Format", symbol: "clock")
+                } footer: {
+                    Text("Note that a custom format will not apply to the status bar.")
                 }
                 
                 Section {
@@ -89,13 +91,15 @@ struct PrefsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .destructive) {
-                        do {
-                            try gp.revert()
-                            Alertinator.shared.alert(title: AppMsg.revertHeader, body: AppMsg.respring, actionLabel: "Respring", action: { respring() })
-                        } catch {
-                            print("(gp) failed to revert tweaks: \(error)")
-                            Alertinator.shared.alert(title: AppMsg.revertFailedHeader, body: AppMsg.applyFailed)
-                        }
+                        Alertinator.shared.alert(title: AppMsg.confirmRevert, actionLabel: "Revert", action: {
+                            do {
+                                try gp.revert()
+                                Alertinator.shared.alert(title: AppMsg.revertHeader, body: AppMsg.respring, actionLabel: "Respring", action: { respring() })
+                            } catch {
+                                print("(gp) failed to revert tweaks: \(error)")
+                                Alertinator.shared.alert(title: AppMsg.revertFailedHeader, body: AppMsg.applyFailed)
+                            }
+                        })
                     } label: {
                         Label("Revert", systemImage: "gobackward")
                             .labelStyle(.iconOnly)
@@ -117,6 +121,7 @@ struct PrefsView: View {
                 if gp.currentDict.isEmpty {
                     do { try gp.initTweak() } catch {
                         print("(gp) failed to init tweak: \(error)")
+                        Alertinator.shared.alert(title: AppMsg.tweakFailedInitHeader, body: AppMsg.tweakFailedInit, showCancel: false, actionLabel: "Cancel", action: { dismiss() })
                     }
                 }
             }

@@ -33,7 +33,7 @@ struct PosterBoardView: View {
     @AppStorage("hasShownFirstRunMsg") private var hasShownFirstRunMsg = false
     
     @State private var showImporter = false
-    let columns = Array(repeating: GridItem(.flexible()), count: device.userInterfaceIdiom == .pad ? 4 : 2)
+    let columns = Array(repeating: GridItem(.flexible()), count: isPad() ? 4 : 2)
     
     var body: some View {
         Group {
@@ -159,9 +159,11 @@ struct PosterBoardView: View {
                         Label("Clear Imports", systemImage: "xmark")
                     }
                     Button(role: .destructive) {
-                        let _ = resetWallpapers(for: PBPath.wpKit)
-                        let _ = resetWallpapers(for: PBPath.mercury)
-                        let _ = resetWallpapers(for: PBPath.photos)
+                        Alertinator.shared.alert(title: AppMsg.confirmRevert, actionLabel: "Revert", action: {
+                            let _ = resetWallpapers(for: PBPath.wpKit)
+                            let _ = resetWallpapers(for: PBPath.mercury)
+                            let _ = resetWallpapers(for: PBPath.photos)
+                        })
                     } label: {
                         Label("Reset Wallpapers", systemImage: "trash")
                     }
