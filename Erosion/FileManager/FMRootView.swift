@@ -21,10 +21,12 @@ struct FMRootView: View {
                     } label: {
                         NavigationLabel(text: "Containers")
                     }
-                    Button {
-                        mgr.fmNavPath.append(FMNavObj(url: FSURL.library, isContainer: false, shouldGrant: false))
-                    } label: {
-                        NavigationLabel(text: "Library")
+                    if librarySupported() {
+                        Button {
+                            mgr.fmNavPath.append(FMNavObj(url: FSURL.library, isContainer: false, shouldGrant: false))
+                        } label: {
+                            NavigationLabel(text: "Library")
+                        }
                     }
                     Button {
                         mgr.fmNavPath.append(FMNavObj(url: FSURL.media, isContainer: false, shouldGrant: false))

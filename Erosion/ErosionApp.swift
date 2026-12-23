@@ -105,6 +105,7 @@ struct ErosionApp: App {
                 print("[*] Running on \(UIDevice.current.systemName) \(UIDevice.current.systemVersion), \(machineName())")
                 if !isSupported() && !AppInfo.isDebug {
                     Alertinator.shared.alert(title: "Your \(device.systemName) version is not supported!", body: AppMsg.unsupported, showCancel: false, actionLabel: "Exit", action: { exitinator() })
+                    return
                 }
                 if ogMachineName.isEmpty {
                     ogMachineName = machineName()
@@ -114,27 +115,30 @@ struct ErosionApp: App {
                     group = wq.getAppGroup()
                     if group == "group.com.jbdotparty.Erosion.WQ" && !AppInfo.isDebug && firstLaunch {
                         // Idiot checker - Skadz 2026-11-09
-                        Alertinator.shared.alert(title: "Using default App Group!", body: AppMsg.idiot, showCancel: false, actionLabel: "I understand and will not complain.", action: { })
+                        Alertinator.shared.alert(title: "Using default App Group!", body: AppMsg.idiot, showCancel: false, actionLabel: AppMsg.understandWillStayQuiet, action: { })
                     }
                     print("(wq) Using app group: \(group)")
                 }
                 // blobswap granting
                 if let bookmark = UserDefaults.standard.value(forKey: "carrierBM") as? Data {
                     bs_set_carrier(bookmark)
-                    let _ = bs.grantAccess(FSPaths.containersRoot)
-                    let _ = bs.grantAccess(FSPaths.library)
-                    let _ = bs.grantAccess(FSPaths.media)
+                    grantAccess()
                 } else {
                     let folderURL = URL.documentsDirectory.appendingPathComponent(".CarrierMarker_DoNotDelete")
                     try? fm.createDirectory(at: folderURL, withIntermediateDirectories: true)
                     
                     let res = bs.setCarrier(folderURL)
                     if res {
-                        let _ = bs.grantAccess(FSPaths.containersRoot)
-                        let _ = bs.grantAccess(FSPaths.library)
-                        let _ = bs.grantAccess(FSPaths.media)
+                        grantAccess()
                     } else {
-                        Alertinator.shared.alert(title: "Failed to set carrier!", body: AppMsg.superIdiot, actionLabel: "I understand and will sign the app properly.", action: {})
+                        Alertinator.shared.alert(title: "Failed to set carrier!", body: AppMsg.superIdiot, showCancel: false, actionLabel: AppMsg.understandWillStayQuiet, action: {})
+                    }
+                }
+                @MainActor
+                func grantAccess() {
+                    let res = bs.grantLaunchAccess()
+                    if !res {
+                        Alertinator.shared.alert(title: "Failed to grant launch access!", body: AppMsg.superIdiot, showCancel: false, actionLabel: AppMsg.understandWillStayQuiet, action: {})
                     }
                 }
                 if mgr.pbContainerHash.isEmpty || mgr.mpContainerHash.isEmpty {

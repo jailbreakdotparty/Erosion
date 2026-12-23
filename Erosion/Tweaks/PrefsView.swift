@@ -70,7 +70,6 @@ struct PrefsView: View {
                 }
                 
                 Section {
-                    Toggle("Force Landscape Apps", isOn: gp.keyBinding([GPKey.forceLandscapeApps]))
                     Toggle("Disable LPM Alerts", isOn: gp.keyBinding([GPKey.lpAlerts]))
                     Toggle("Action Button behaves as Camera Control", isOn: gp.keyBinding([GPKey.actionButtonCapture]))
                 } header: {

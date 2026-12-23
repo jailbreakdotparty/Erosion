@@ -33,6 +33,9 @@ func librarySupported() -> Bool {
 }
 
 func isSupported() -> Bool {
+    // this will be re-enabled once blobswap gets patched.
+    return true
+    /*
     switch vrs.majorVersion {
     case 26:
         if vrs.minorVersion == 7 && vrs.patchVersion > 3 {
@@ -48,6 +51,7 @@ func isSupported() -> Bool {
         return true
     default: return false
     }
+     */
 }
 
 func doubleSysVrs() -> Double {

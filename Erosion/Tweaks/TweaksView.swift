@@ -18,26 +18,27 @@ struct TweaksView: View {
                 Section {
                     NavigationLink("Custom Wallpapers", destination: PosterBoardView()).disabled(pbContainerHash.isEmpty)
                     NavigationLink("Dialer Themer", destination: KeypadView()).disabled(mpContainerHash.isEmpty)
+                    if librarySupported() { NavigationLink("Liquid Glass", destination: LiquidGlassView()) }
                 } header: {
-                    HeaderLabel("Theming", symbol: "paintbrush")
+                    HeaderLabel("Theming & Appearance", symbol: "paintbrush")
                 } footer: {
                     if pbContainerHash.isEmpty || mpContainerHash.isEmpty {
-                        Text("It seems like one or more tweaks is not avaliable. Go to Settings to fix this.")
+                        Text("It seems like one or more tweaks is not avaliable. It is likely that you installed Erosion incorrectly.")
                     }
                 }
                 
-                Section {
-                    if wqSupported() {
-                        NavigationLink("MobileGestalt", destination: GestaltView())
-                        NavigationLink("Config Tweaks", destination: ConfigView())
-                        NavigationLink("File Operations", destination: OperationsView())
-                    }
-                    if librarySupported() {
-                        NavigationLink("Liquid Glass", destination: LiquidGlassView())
+                if librarySupported() {
+                    Section {
                         NavigationLink("Preferences", destination: PrefsView())
+                        if UIDevice.current.userInterfaceIdiom == .phone && machineName() != "iPhone19,4" { NavigationLink("Resolution", destination: ResolutionView()) }
+                        if wqSupported() {
+                            NavigationLink("MobileGestalt", destination: GestaltView())
+                            NavigationLink("Config Tweaks", destination: ConfigView())
+                            NavigationLink("File Operations", destination: OperationsView())
+                        }
+                    } header: {
+                        HeaderLabel("System", symbol: "gear")
                     }
-                } header: {
-                    HeaderLabel("System", symbol: "gear")
                 }
             }
             .navigationTitle("Tweaks")

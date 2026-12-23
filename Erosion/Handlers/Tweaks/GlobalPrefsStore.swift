@@ -61,7 +61,6 @@ enum GPKey {
     static let dontLockEver = "SBDontLockEver"
 
     // system behavior
-    static let forceLandscapeApps = "SBLandscapeOverrideEnabled"
     static let lpAlerts = "SBHideLowPowerAlerts"
     static let actionButtonCapture = "SBSimulateCaptureButtonUsingActionButton"
 
