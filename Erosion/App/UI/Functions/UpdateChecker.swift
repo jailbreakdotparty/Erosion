@@ -50,7 +50,7 @@ final class UpdateChecker: ObservableObject {
         }
         hasChecked = true
             
-        var request = URLRequest(url: URL(string: "https://jailbreak.party/erosion/latest.json")!) // Skadz 2026-12-11: debug url for now, should prolly be on github repo when this all gets finalized
+        var request = URLRequest(url: URL(string: "https://raw.githubusercontent.com/jailbreakdotparty/Erosion/refs/heads/main/latest.json")!)
         request.cachePolicy = .reloadIgnoringLocalCacheData
         request.timeoutInterval = 8
         
