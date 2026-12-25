@@ -11,9 +11,6 @@ import UniformTypeIdentifiers
 struct GestaltView: View {
     @EnvironmentObject private var mgr: ErosionManager
     @StateObject private var store = GestaltStore.shared
-    @AppStorage("mgOverrideGates") private var mgOverrideGates = false
-    @AppStorage("mgWriteAtomically") private var mgWriteAtomically = true
-    @AppStorage("mgWriteAltMethod") private var mgWriteAltMethod = false
     @AppStorage("autoRespring") var autoRespring = false
     @AppStorage("hasShownSheet") private var hasShownSheet = false
     @Environment(\.dismiss) private var dismiss
@@ -25,7 +22,6 @@ struct GestaltView: View {
     @AppStorage("mgDeviceName") private var mgDeviceName = ""
     @AppStorage("ogMachineName") private var ogMachineName = ""
     @AppStorage("showRegionTweak") private var showRegionTweak = false
-    @AppStorage("showCustomKeys") private var showCustomKeys = false
     @AppStorage("mgCustKeyArray") var customKeys: [MGCustomKey] = []
     @State private var mgProductType = ""
     
@@ -76,21 +72,21 @@ struct GestaltView: View {
                     HeaderLabel("Artwork", symbol: "paintbrush.pointed")
                 }
                 
-                if !isDynamIslandHD() || !isAODHD() || !isBootChimeHD() || !isChargeLimitHD() || mgOverrideGates {
+                if !isDynamIslandHD() || !isAODHD() || !isBootChimeHD() || !isChargeLimitHD() {
                     Section {
-                        if !isDynamIslandHD() || mgOverrideGates {
+                        if !isDynamIslandHD() {
                             PlainToggle("Enable Dynamic Island", minVrs: 19.0, isOn: store.mgKeyBinding([MGKey.island]))
                         }
-                        if !isAODHD() || mgOverrideGates {
+                        if !isAODHD() {
                             PlainToggle("Enable AOD", minVrs: 18.0, isOn: store.mgKeyBinding([MGKey.AOD, MGKey.AOTime]))
                             if store.isEnabled([MGKey.AOD]) {
                                 PlainToggle("Enable AOD Vibrancy", minVrs: 18.0, isOn: store.mgKeyBinding([MGKey.AODVibrancy]))
                             }
                         }
-                        if !isBootChimeHD() || mgOverrideGates {
+                        if !isBootChimeHD() {
                             PlainToggle("Enable Charge Limit", minVrs: 17.0, isOn: store.mgKeyBinding([MGKey.chargeLim]))
                         }
-                        if !isChargeLimitHD() || mgOverrideGates {
+                        if !isChargeLimitHD() {
                             PlainToggle("Enable Boot Chime", isOn: store.mgKeyBinding([MGKey.bootChime]))
                         }
                     } header: {
@@ -111,7 +107,7 @@ struct GestaltView: View {
                     if showRegionTweak {
                         PlainToggle("Disable Region Restrictions", isOn: store.mgRegionRestrictionsBinding())
                     }
-                    if !isAppleIntellHD() || mgOverrideGates {
+                    if !isAppleIntellHD() {
                         PlainToggle("Enable Apple Intelligence", minVrs: 18.1, isOn: store.mgKeyBinding([MGKey.appIntell]))
                             .onChange(of: store.mgKeyBinding([MGKey.appIntell]).wrappedValue) { (oldVal, newVal) in
                                 if newVal {
@@ -164,22 +160,22 @@ struct GestaltView: View {
                 }
                 
                 Section {
-                    if !isCrashDectHD() || mgOverrideGates {
+                    if !isCrashDectHD() {
                         PlainToggle("Crash Detection", isOn: store.mgKeyBinding([MGKey.crashDet]))
                     }
-                    if !isPWMHD() || mgOverrideGates {
+                    if !isPWMHD() {
                         PlainToggle("Pulse Width Modulation", minVrs: 19.0, isOn: store.mgKeyBinding([MGKey.pwm]))
                     }
-                    if ogMachineName.contains("iPhone") || mgOverrideGates {
+                    if ogMachineName.contains("iPhone") {
                         PlainToggle("Apple Pencil", isOn: store.mgKeyBinding([MGKey.appPencil]))
                     }
-                    if !isCamControlHD() || mgOverrideGates {
+                    if !isCamControlHD() {
                         PlainToggle("Camera Control", minVrs: 18.0, isOn: store.mgKeyBinding([MGKey.camButton, MGKey.grapPefr]))
                     }
-                    if !isActionButtonHD() || mgOverrideGates {
+                    if !isActionButtonHD() {
                         PlainToggle("Action Button", minVrs: 17.0, isOn: store.mgKeyBinding([MGKey.actButton]))
                     }
-                    if isHomeButtonHD() || mgOverrideGates {
+                    if isHomeButtonHD() {
                         PlainToggle("Tap to Wake", isOn: store.mgKeyBinding([MGKey.tapToWake]))
                     }
                 } header: {
@@ -187,10 +183,10 @@ struct GestaltView: View {
                 }
                 
                 Section {
-                    if machineName().contains("iPad") || mgOverrideGates {
+                    if machineName().contains("iPad") {
                         PlainToggle("Enable Stage Manager", isOn: store.mgKeyBinding([MGKey.stageMgr]))
                     }
-                    if (store.strVal(forKey: MGKey.deviceClass) == "iPhone" || mgOverrideGates) && !isDuo() {
+                    if (store.strVal(forKey: MGKey.deviceClass) == "iPhone") && !isDuo() {
                         PlainToggle("Enable iPadOS UI", infoType: .warning, infoMessage: MGMsg.ipadOS, isOn: store.mgTrollPadBinding())
                     }
                 } header: {
@@ -228,51 +224,11 @@ struct GestaltView: View {
                         
                         Divider()
                         
-                        if showCustomKeys {
-                            NavigationLink(destination: CustomKeyView()) {
-                                Label("Custom Keys", systemImage: "pencil")
-                            }
-                        }
-                        
-                        // tweak-specific settings
-                        NavigationLink {
-                            List {
-                                Section {
-                                    Toggle("Persist after Reboot", isOn: $mgWriteAtomically)
-                                    if mgWriteAtomically {
-                                        Toggle("Alternate Method", isOn: $mgWriteAltMethod)
-                                    }
-                                    Button("Reset Saved Gestalt", role: .destructive) {
-                                        Alertinator.shared.alert(title: "Warning!", body: MGMsg.mgResetSavWarn, action: {
-                                            try? fm.removeItem(at: MGURL.savedGestaltURL)
-                                            let _ = mgLoadData()
-                                        })
-                                    }
-                                } header: {
-                                    HeaderLabel("Data", symbol: "loupe")
-                                }
-                                
-                                Section {
-                                    Button("Export Current Gestalt") {
-                                        presentShareSheet(with: MGURL.fsGestaltURL)
-                                    }
-                                    Button("Export Original Gestalt") {
-                                        presentShareSheet(with: MGURL.savedGestaltURL)
-                                    }
-                                }
-                                
-                                Section {
-                                    PlainToggle("Show Hidden Tweaks", infoType: .warning, infoMessage: MGMsg.hidTweakWarn, isOn: $mgOverrideGates)
-                                    Toggle("Show Custom Keys", isOn: $showCustomKeys)
-                                }
-                            }
-                            .navigationTitle("Gestalt Settings")
-                        } label: {
-                            Label("Settings", systemImage: "gear")
+                        NavigationLink(destination: CustomKeyView()) {
+                            Label("Custom Keys", systemImage: "pencil")
                         }
                     } label: {
-                        Label("Menu", systemImage: "ellipsis")
-                            .labelStyle(.iconOnly)
+                        Label("Menu", systemImage: "ellipsis").labelStyle(.iconOnly)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -401,21 +357,16 @@ struct GestaltView: View {
             }
             
             let data = try PropertyListSerialization.data(fromPropertyList: mgDictToApply, format: .binary, options: 0)
-            let res = mgWrite(data)
+            try data.write(to: MGURL.fsGestaltURL)
             
-            if res {
-                print("[*] successfully overwrote mobilegestalt!")
-                Haptic.shared.play(.soft)
-                if autoRespring || isFromSheet {
-                    respring()
-                } else {
-                    Alertinator.shared.alert(title: AppMsg.applyHeader, body: AppMsg.applied + (store.isEnabled([MGKey.appIntell]) ? " You'll have to reboot your device if you want to use Apple Intelligence." : ""), actionLabel: "Respring", action: { respring() })
-                }
+            print("(mg) successfully overwrote mobilegestalt!")
+            if autoRespring {
+                respring()
             } else {
-                throw "overwrite failed!"
+                Alertinator.shared.alert(title: AppMsg.applyHeader, body: AppMsg.applied + (store.isEnabled([MGKey.appIntell]) ? " You'll have to reboot your device if you want to use Apple Intelligence." : ""), actionLabel: "Respring", action: { respring() })
             }
         } catch {
-            print("(mg) failed to apply mobilegestalt: \(error.localizedDescription)")
+            print("(mg) failed to apply mobilegestalt: \(error)")
             Alertinator.shared.alert(title: AppMsg.applyFailedHeader, body: AppMsg.applyFailed)
         }
     }
@@ -427,18 +378,14 @@ struct GestaltView: View {
             }
             
             let data = try PropertyListSerialization.data(fromPropertyList: mgDictToApply, format: .binary, options: 0)
-            let res = mgWrite(data)
+            try data.write(to: MGURL.fsGestaltURL)
             
-            if res {
-                print("[*] successfully overwrote mobilegestalt!")
-                Haptic.shared.play(.soft)
-                if let dict = NSMutableDictionary(contentsOf: MGURL.savedGestaltURL) {
-                    store.mgCurrentDict = dict
-                }
-                Alertinator.shared.alert(title: AppMsg.revertHeader, body: AppMsg.respringButMaybeReboot, actionLabel: "Respring", action: { respring() })
-            } else {
-                throw "overwrite failed!"
+            print("(mg) successfully reset mobilegestalt!")
+            Haptic.shared.play(.soft)
+            if let dict = NSMutableDictionary(contentsOf: MGURL.savedGestaltURL) {
+                store.mgCurrentDict = dict
             }
+            Alertinator.shared.alert(title: AppMsg.revertHeader, body: AppMsg.respringButMaybeReboot, actionLabel: "Respring", action: { respring() })
         } catch {
             print("(mg) failed to revert mobilegestalt: \(error.localizedDescription)")
             Alertinator.shared.alert(title: AppMsg.revertFailedHeader, body: AppMsg.applyFailed)

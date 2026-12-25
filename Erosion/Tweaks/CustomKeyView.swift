@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-
 struct MGCustomKey: Identifiable, Codable, Equatable {
     var id: String { key }
     let key: String
@@ -29,9 +28,9 @@ struct CustomKeyView: View {
                     .keyboardType(.numberPad)
                 Button("Add Key") {
                     if cstkKey.isEmpty || cstkValue == nil {
-                        Alertinator.shared.alert(title: "This seems like an invaild key!", body: "Try putting something inside of this field, and then try again!")
+                        Alertinator.shared.alert(title: "This seems like an invaild key!", body: "Try putting something inside of that field, and then try again!")
                     } else if let _ = customKeys.firstIndex(where: { $0.key == cstkKey }) {
-                        Alertinator.shared.alert(title: "This key has already been added!", body: "Scroll to that key if you'd like to modify it.")
+                        Alertinator.shared.alert(title: "This key has already been added!")
                     } else {
                         customKeys.append(MGCustomKey(key: cstkKey, value: cstkValue ?? 0))
                     }

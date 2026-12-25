@@ -6,9 +6,21 @@
 //
 
 import SwiftUI
-
 import QuickLook
 import Combine
+
+// at userdefaults please do not kill me
+extension UserDefaults {
+    func setCodable<T: Encodable>(_ value: T, forKey key: String) {
+        guard let data = try? JSONEncoder().encode(value) else { return }
+        set(data, forKey: key)
+    }
+
+    func codable<T: Decodable>(_ type: T.Type, forKey key: String) -> T? {
+        guard let data = data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(type, from: data)
+    }
+}
 
 enum FileSortMode: String, CaseIterable, Codable, Hashable {
     case system, name, date, type, size

@@ -8,6 +8,17 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+enum OPOptions: String, CaseIterable, Identifiable {
+    case blobswap, worse_query
+    var id: String { label }
+    
+    var label: String {
+        switch self {
+        case .blobswap: return "blobswap"
+        case .worse_query: return "worse_query"
+        }
+    }
+}
 
 struct OperationsView: View {
     @State private var path = ""
@@ -17,21 +28,39 @@ struct OperationsView: View {
     @State private var imprtName = ""
     @State private var imprtData = Data()
     
+    @State private var selectedExploit = OPOptions.blobswap
+    
     var body: some View {
         List {
             Section {
-                TextField("Path", text: $path)
-                    .disabled(isAcc)
-                HStack {
-                    Button("Grant Access") {
-                        let res = wq.grantAccess(path: path)
-                        if !res.0 {
-                            Alertinator.shared.alert(title: "Failed to get access to \(path)!", body: "\(res.1): \(res.2)")
-                        } else {
-                            isAcc = true
+                if wqSupported() {
+                    Picker("Exploit", selection: $selectedExploit) {
+                        ForEach(OPOptions.allCases, id: \.self) { option in
+                            Text(option.label).tag(option)
                         }
                     }
-                    .disabled(isAcc)
+                }
+                TextField("Path", text: $path)
+                    .disabled(isAcc && selectedExploit == .worse_query)
+                HStack {
+                    Button("Grant Access") {
+                        if selectedExploit == .blobswap {
+                            let res = bs.grantAccess(path)
+                            if !res {
+                                Alertinator.shared.alert(title: "Failed to get access to \(path)!", body: AppMsg.opFailed)
+                            } else {
+                                isAcc = true
+                            }
+                        } else {
+                            let res = wq.grantAccess(path: path)
+                            if !res.0 {
+                                Alertinator.shared.alert(title: "Failed to get access to \(path)!", body: "\(res.1): \(res.2)")
+                            } else {
+                                isAcc = true
+                            }
+                        }
+                    }
+                    .disabled(isAcc && selectedExploit == .worse_query)
                     if isAcc {
                         Spacer()
                         HStack {
@@ -41,13 +70,7 @@ struct OperationsView: View {
                         .foregroundStyle(.green)
                     }
                 }
-                if isAcc {
-                    Button("Change Path", role: .destructive) {
-                        isAcc = false
-                        imprtName = ""
-                        imprtData = Data()
-                    }
-                    
+                if (isAcc && selectedExploit == .worse_query) || selectedExploit == .blobswap {
                     Button("Export File") {
                         presentShareSheet(with: URL(fileURLWithPath: path))
                     }

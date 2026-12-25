@@ -23,8 +23,10 @@ struct LiquidGlassView: View {
             }
             
             Section {
-                Toggle("Disable Specular Motion", isOn: gp.keyBinding([GPKey.lgSpecMot]))
-                Toggle("Disable Outer Refraction", isOn: gp.keyBinding([GPKey.lgOutRefr]))
+                if vrs.majorVersion == 26 || vrs.majorVersion == 19 {
+                    Toggle("Disable Specular Motion", isOn: gp.keyBinding([GPKey.lgSpecMot]))
+                    Toggle("Disable Outer Refraction", isOn: gp.keyBinding([GPKey.lgOutRefr]))
+                }
                 Toggle("Disable HDR", isOn: gp.keyBinding([GPKey.lgHDR], shouldInvert: true))
             } header: {
                 HeaderLabel("Glass Appearance", symbol: "square.on.square.intersection.dashed")

@@ -27,18 +27,18 @@ struct TweaksView: View {
                     }
                 }
                 
-                if librarySupported() {
-                    Section {
+                Section {
+                    if librarySupported() {
                         NavigationLink("Preferences", destination: PrefsView())
                         if !isPad() && !isDuo() { NavigationLink("Resolution", destination: ResolutionView()) }
-                        if wqSupported() {
-                            NavigationLink("MobileGestalt", destination: GestaltView())
-                            NavigationLink("Config Tweaks", destination: ConfigView())
-                            NavigationLink("File Operations", destination: OperationsView())
-                        }
-                    } header: {
-                        HeaderLabel("System", symbol: "gear")
                     }
+                    if wqSupported() {
+                        NavigationLink("MobileGestalt", destination: GestaltView())
+                        NavigationLink("Config Tweaks", destination: ConfigView())
+                    }
+                    NavigationLink("File Operations", destination: OperationsView())
+                } header: {
+                    HeaderLabel("System", symbol: "gear")
                 }
             }
             .navigationTitle("Tweaks")

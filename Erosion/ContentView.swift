@@ -27,13 +27,6 @@ struct ContentView: View {
                     Button("Respring") {
                         respring()
                     }
-                    
-                    Button("Test TOCTOU") {
-                        let res = wq.grantAccess(path: MGURL.fsGestaltURL.deletingLastPathComponent().path)
-                        if !res.0 {
-                            print("failed to get write access!")
-                        }
-                    }
                 } header: {
                     HeaderLabel("Actions", symbol: "gear")
                 }

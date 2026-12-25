@@ -10,7 +10,6 @@ import Combine
 
 enum RSURL {
     static let plist = URL(fileURLWithPath: "/var/mobile/Library/Preferences/com.apple.iokit.IOMobileGraphicsFamily.plist")
-    static let backup = AppURL.backups.appendingPathComponent("IOMobileGraphicsFamily_Backup.plist")
 }
 
 enum RSMsg {
