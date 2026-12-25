@@ -4,7 +4,7 @@
   <br>
   <h1>Erosion</h1>
   <p>iOS customization toolbox using the <a href="https://github.com/forcequitOS/worse_query">worse_query</a> and <a href="https://github.com/rooootdev/blobswap">blobswap</a> sandbox escapes.</p>
-  <p>Supports iOS 18.0 - 27.x (likely to change).</p>
+  <p>Supports iOS 18.0 - 27.3.1.</p>
   <a href="https://github.com/jailbreakdotparty/Erosion/releases/latest"><img alt="GitHub Downloads (all assets, all releases)" src="https://img.shields.io/github/downloads/jailbreakdotparty/Erosion/total?style=flat-square&color=CF7D46"></a>
   <a href="https://github.com/jailbreakdotparty/Erosion/stargazers"> <img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/jailbreakdotparty/erosion?style=flat-square&color=%23FFD300"></a> 
   <a href="https://jailbreak.party/discord"><img alt="Discord" src="https://img.shields.io/discord/1349128546072793218?style=flat-square&logo=discord&logoColor=FFFFFF&color=5865F2"></a> 
@@ -12,7 +12,7 @@
 </div>
 
 > [!WARNING]
-> **Please create a backup of your device before usage!** Version support is subject to change (as blobswap is a 0day and will be patched in the near future), so stay on your current version if you want to keep using this tool.
+> **Please create a backup of your device before usage!** Use this tool at your own risk, as data loss and other damage to your device is possible.
 
 ### Supported Versions & Tweaks
 >[!NOTE]
@@ -20,16 +20,15 @@
 
 | OS Version | MobileGestalt/Config | Library | PosterBoard/Dialer |
 | - | - | - | - |
-| iOS 18.0 - 18.7.x | No | No | Yes |
-| iOS 26.0 - 26.7.x | No | Yes | Yes |
+| iOS 18.0 - 18.7.12 | No | No | Yes |
+| iOS 26.0 - 26.7.4 | No | Yes | Yes |
 | iOS 27.0 - 27.2.1/27.3db1 | Yes | Yes | Yes |
-| iOS 27.3+ | No | Yes | Yes |
-
-**`worse_query` was patched in iOS/iPadOS 27.3 beta 2 (24C5049d).**
+| iOS 27.3 & 27.3.1 | No | Yes | Yes |
 
 ### FAQ
-1. **Why is the app telling me that it's not working?** You sideloaded Erosion incorrectly. Please use an Apple ID method of sideloading or a certificate that supports App Groups properly.
-2. **Where can I get dialer themes and custom wallpapers?** Check out https://cowabun.ga/wallpapers for these features.
+1. **I've used other customization toolboxes, such as Nugget, in the past.** You should revert your tweaks before using Erosion.
+2. **Why is worse_query failing?** You sideloaded Erosion incorrectly. Please use an Apple ID method of sideloading or a certificate that supports App Groups properly.
+3. **Where can I get dialer themes and custom wallpapers?** Check out https://cowabun.ga/wallpapers for these features.
 
 ### Credits
 - [lunginspector](https://github.com/lunginspector) - Primary developer and maintainer.
