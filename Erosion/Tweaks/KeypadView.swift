@@ -133,12 +133,12 @@ struct KeypadView: View {
                         .frame(maxWidth: .infinity, alignment: .center)
                         .ignoresSafeArea()
                         .opacity(0.6)
-                        .blur(radius: 15)
+                        .blur(radius: isPad() ? 20 : 0)
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: page)
         }
-        .navigationTitle(isPad() ? "" : "Keypad Themer")
+        .navigationTitle("Keypad Themer")
         .navigationBarTitleDisplayMode(.inline)
         .preferredColorScheme(page == 0 ? .dark : nil)
         .toolbar {

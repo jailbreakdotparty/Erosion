@@ -60,6 +60,7 @@ enum FSURL {
     // bs only
     static let containersRoot = URL(fileURLWithPath: FSPaths.containersRoot)
     static let library = URL(fileURLWithPath: FSPaths.library)
+    static let prefs = FSURL.library.appendingPathComponent("Preferences")
     static let media = URL(fileURLWithPath: FSPaths.media)
     // wq + bs
     static let appContainers = URL(fileURLWithPath: FSPaths.appContainers)

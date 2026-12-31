@@ -17,7 +17,10 @@ struct TweaksView: View {
                 Section {
                     NavigationLink("Custom Wallpapers", destination: PosterBoardView()).disabled(pbContainerHash.isEmpty)
                     NavigationLink("Keypad Themer", destination: KeypadView()).disabled(mpContainerHash.isEmpty)
-                    if librarySupported() { NavigationLink("Liquid Glass", destination: LiquidGlassView()) }
+                    if librarySupported() {
+                        NavigationLink("Liquid Glass", destination: LiquidGlassView())
+                        if !isPad() && !isDuo() { NavigationLink("Resolution", destination: ResolutionView()) }
+                    }
                 } header: {
                     HeaderLabel("Theming & Appearance", symbol: "paintbrush")
                 } footer: {
@@ -27,14 +30,19 @@ struct TweaksView: View {
                 }
                 
                 Section {
-                    if librarySupported() {
-                        NavigationLink("Preferences", destination: PrefsView())
-                        if !isPad() && !isDuo() { NavigationLink("Resolution", destination: ResolutionView()) }
-                    }
                     if wqSupported() {
                         NavigationLink("MobileGestalt", destination: GestaltView())
-                        NavigationLink("Config Tweaks", destination: ConfigView())
+                        NavigationLink("Configurations", destination: ConfigView())
                     }
+                    if librarySupported() {
+                        NavigationLink("Preferences", destination: PrefsView())
+                    }
+                } header: {
+                    HeaderLabel("Device Features", symbol: "iphone")
+                }
+                
+                Section {
+                    if librarySupported() { NavigationLink("Software Updates", destination: OTAView()) }
                     NavigationLink("File Operations", destination: OperationsView())
                 } header: {
                     HeaderLabel("System", symbol: "gear")
