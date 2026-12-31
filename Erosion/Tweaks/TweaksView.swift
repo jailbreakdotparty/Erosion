@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-
 struct TweaksView: View {
     @AppStorage("pbContainerHash") private var pbContainerHash = ""
     @AppStorage("mpContainerHash") private var mpContainerHash = ""
@@ -17,7 +16,7 @@ struct TweaksView: View {
             List {
                 Section {
                     NavigationLink("Custom Wallpapers", destination: PosterBoardView()).disabled(pbContainerHash.isEmpty)
-                    NavigationLink("Dialer Themer", destination: KeypadView()).disabled(mpContainerHash.isEmpty)
+                    NavigationLink("Keypad Themer", destination: KeypadView()).disabled(mpContainerHash.isEmpty)
                     if librarySupported() { NavigationLink("Liquid Glass", destination: LiquidGlassView()) }
                 } header: {
                     HeaderLabel("Theming & Appearance", symbol: "paintbrush")

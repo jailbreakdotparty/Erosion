@@ -9,71 +9,111 @@ import SwiftUI
 import PhotosUI
 
 struct KeypadView: View {
+    @Environment(\.dismiss) var dismiss
     @StateObject private var kpMgr = KeypadManager.shared
-    @AppStorage("mpContainerHash") private var mpContainerHash = ""
-    private var mpContainerPath = {
-        if let mpContainerHash = UserDefaults.standard.value(forKey: "mpContainerHash") as? String {
-            return "/var/mobile/Containers/Data/Application/\(mpContainerHash)"
-        }
-        return ""
-    }()
-    let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
-    @State private var size: KPSize = KPSize.defSize
+    
     @State private var showSizeAlert = false
-    @State private var custW = 0
-    @State private var custH = 0
     @State private var showFileImporter = false
+    @State private var page: Int = 0
+    
+    let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
+    let columnCount = 3
+    let columnSpacing: CGFloat = 10
     
     var body: some View {
-        VStack {
-            LazyVGrid(columns: columns, alignment: .center, spacing: 16) {
-                ForEach($kpMgr.mpKeypad) { $item in
-                    KeyItem(size: $size, kpID: item.kpID, imgData: $item.imgData)
-                        .environmentObject(kpMgr)
+        TabView(selection: $page) {
+            VStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Enter Passcode")
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .font(.system(size: 22))
+                    HStack(spacing: 10) {
+                        Image(systemName: "circle")
+                        Image(systemName: "circle")
+                        Image(systemName: "circle")
+                        Image(systemName: "circle")
+                        Image(systemName: "circle")
+                        Image(systemName: "circle")
+                    }
+                    .font(.system(size: 13))
+                    .frame(maxWidth: .infinity, alignment: .center)
                 }
-            }
-            .safeAreaInset(edge: .top) {
-                VStack(spacing: 2) {
-                    Text("Key Size")
-                    Picker("", selection: $size) {
+                .frame(maxWidth: .infinity, alignment: .center)
+                .foregroundStyle(Color.white)
+                .padding(.bottom, 40)
+
+                LazyVStack(alignment: .center, spacing: 16) {
+                    ForEach(Array(stride(from: 0, to: kpMgr.lsKeypad.count, by: columnCount)), id: \.self) { start in
+                        let end = min(start + columnCount, kpMgr.lsKeypad.count)
+
+                        HStack(spacing: columnSpacing) {
+                            ForEach($kpMgr.lsKeypad[start..<end]) { $item in
+                                KeyItem(size: $kpMgr.lsSize, kpID: item.kpID, imgData: $item.imgData)
+                                    .frame(width: (325 - columnSpacing * CGFloat(columnCount - 1)) / CGFloat(columnCount))
+                                    .environmentObject(kpMgr)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+                .frame(maxWidth: 325)
+                .padding(.bottom, 40)
+                
+                HStack {
+                    Picker("Size", selection: $kpMgr.currentSize) {
                         ForEach(KPSize.allCases, id: \.self) { kpSize in
-                            Text(kpSize.label + (kpSize == .custom ? " (\(custW)x\(custH))" : "")).tag(kpSize)
+                            Text(kpSize.label + (kpSize == .custom ? " (\(kpMgr.currentCustW)x\(kpMgr.currentCustH))" : "")).tag(kpSize)
                         }
                     }
-                    .alert("What would you like the custom size to be?", isPresented: $showSizeAlert) {
-                        TextField("Width", value: $custW, format: .number)
-                            .keyboardType(.numberPad)
-                        TextField("Height", value: $custH, format: .number)
-                            .keyboardType(.numberPad)
-                        Button("Cancel", role: .cancel) {
-                            size = .defSize
-                        }
-                        Button("Set") {
-                            kpMgr.changeSizeOfKeypads(size: size, custW: custW, custH: custH)
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .tint(Color.white)
+                    .padding(-14)
+                    Spacer()
+                    Button("Apply") {
+                        handleApply()
+                    }
+                    .padding(.trailing, 4)
+                }
+                .foregroundStyle(Color.white)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 55)
+            }
+            .tag(0)
+            .onAppear {
+                kpMgr.currentKPOpt = .lockscreen
+            }
+            
+            VStack(spacing: 20) {
+                VStack(spacing: 0) {
+                    Text("Key Size")
+                        .fontWeight(.medium)
+                    Picker("Size", selection: $kpMgr.currentSize) {
+                        ForEach(KPSize.allCases, id: \.self) { kpSize in
+                            Text(kpSize.label + (kpSize == .custom ? " (\(kpMgr.currentCustW)x\(kpMgr.currentCustH))" : "")).tag(kpSize)
                         }
                     }
-                    .onChange(of: size) { _, newSize in
-                        if newSize != KPSize.custom {
-                            kpMgr.changeSizeOfKeypads(size: newSize)
-                        } else {
-                            showSizeAlert.toggle()
-                        }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .font(.body)
+                }
+                .font(.system(size: 18))
+                .frame(maxWidth: .infinity, alignment: .center)
+                LazyVGrid(columns: columns, alignment: .center, spacing: 16) {
+                    ForEach($kpMgr.mpKeypad) { $item in
+                        KeyItem(size: $kpMgr.mpSize, kpID: item.kpID, imgData: $item.imgData)
+                            .environmentObject(kpMgr)
                     }
                 }
-                .padding(6)
-                .background(Color(.systemBackground), in: .rect(cornerRadius: cornerRad.component))
+                .frame(maxWidth: 325)
+            }
+            .tag(1)
+            .onAppear {
+                kpMgr.currentKPOpt = .phone
             }
             .safeAreaInset(edge: .bottom) {
                 Button {
-                    let res = kpMgr.applyKeypadItems()
-                    if res {
-                        Alertinator.shared.alert(title: AppMsg.applyHeader, body: KPMsg.applyComp, actionLabel: "Open Phone", action: {
-                            openApp(withBID: SysBID.phone)
-                        })
-                        Haptic.shared.play(.soft)
-                    } else {
-                        Alertinator.shared.alert(title: AppMsg.applyFailedHeader, body: AppMsg.applyFailed)
-                    }
+                    handleApply()
                 } label: {
                     Image(systemName: "checkmark")
                 }
@@ -81,20 +121,36 @@ struct KeypadView: View {
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, 10)
             }
+            .padding(.bottom, 30)
         }
-        .navigationTitle(isPad() ? "" : "Dialer Themer")
-        .frame(maxWidth: 325)
+        .tabViewStyle(.page)
+        .background {
+            Group {
+                if page == 0 {
+                    Image(vrs.majorVersion == 27 ? "solarium" : "solarium_26")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .ignoresSafeArea()
+                        .opacity(0.6)
+                        .blur(radius: 15)
+                }
+            }
+            .animation(.easeInOut(duration: 0.2), value: page)
+        }
+        .navigationTitle(isPad() ? "" : "Keypad Themer")
         .navigationBarTitleDisplayMode(.inline)
+        .preferredColorScheme(page == 0 ? .dark : nil)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button {
-                        kpMgr.maskKeysIntoCircle(size: size, custW: custW, custH: custH)
+                        kpMgr.maskKeysIntoCircle()
                     } label: {
                         Label("Mask Keys", systemImage: "circle")
                     }
                     Button {
-                        size = .defSize
+                        kpMgr.currentSize = .defSize
                         kpMgr.getCurrentKeypads()
                     } label: {
                         Label("Get Current Keys", systemImage: "goforward")
@@ -106,22 +162,13 @@ struct KeypadView: View {
                     }
                     Divider()
                     Button {
-                        size = .defSize
+                        kpMgr.currentSize = .defSize
                         kpMgr.clearKeypads()
                     } label: {
                         Label("Clear Keys", systemImage: "xmark")
                     }
                     Button(role: .destructive) {
-                        Alertinator.shared.alert(title: AppMsg.confirmRevert, body: KPMsg.resetWarn, actionLabel: "Confirm", action: {
-                            let res = kpMgr.resetKeypadItems()
-                            if res {
-                                kpMgr.mpKeypad = emptyKeypadArray
-                                kpMgr.getCurrentKeypads()
-                                Alertinator.shared.alert(title: AppMsg.revertHeader, body: KPMsg.applyComp)
-                            } else {
-                                Alertinator.shared.alert(title: AppMsg.revertFailedHeader, body: AppMsg.applyFailed)
-                            }
-                        })
+                        handleRevert()
                     } label: {
                         Label("Reset Keys", systemImage: "trash")
                     }
@@ -140,11 +187,65 @@ struct KeypadView: View {
             }
         }
         .onAppear {
-            kpMgr.getCurrentKeypads(size: size, saveOgData: true)
+            // scuffed level: i don't wanna talk about it.
+            kpMgr.currentKPOpt = .lockscreen
+            kpMgr.getCurrentKeypads(saveOgData: true)
+            kpMgr.currentKPOpt = .phone
+            kpMgr.getCurrentKeypads(saveOgData: true)
+            kpMgr.currentKPOpt = .lockscreen
+        }
+        .alert("What would you like the custom size to be?", isPresented: $showSizeAlert) {
+            TextField("Width", value: $kpMgr.currentCustW, format: .number)
+                .keyboardType(.numberPad)
+            TextField("Height", value: $kpMgr.currentCustH, format: .number)
+                .keyboardType(.numberPad)
+            Button("Cancel", role: .cancel) {
+                kpMgr.currentSize = .defSize
+            }
+            Button("Set") {
+                kpMgr.changeSizeOfKeypads()
+            }
+        }
+        .onChange(of: kpMgr.currentSize) { _, newSize in
+            if newSize != KPSize.custom {
+                kpMgr.changeSizeOfKeypads()
+            } else {
+                showSizeAlert.toggle()
+            }
         }
         .fileImporter(isPresented: $showFileImporter, allowedContentTypes: [.item]) { result in
             handleImport(result)
         }
+    }
+    
+    private func handleApply() {
+        let res = kpMgr.applyKeypadItems()
+        if res {
+            if kpMgr.currentKPOpt == .lockscreen {
+                Alertinator.shared.alert(title: AppMsg.applyHeader, body: KPMsg.lsApply)
+            } else {
+                Alertinator.shared.alert(title: AppMsg.applyHeader, body: KPMsg.mpApply, actionLabel: "Open Phone", action: {
+                    openApp(withBID: SysBID.phone)
+                })
+            }
+        } else {
+            Alertinator.shared.alert(title: AppMsg.applyFailedHeader, body: AppMsg.applyFailed)
+        }
+    }
+    
+    private func handleRevert() {
+        Alertinator.shared.alert(title: AppMsg.confirmRevert, actionLabel: "Revert", action: {
+            let res = kpMgr.resetKeypadItems()
+            if res {
+                kpMgr.clearKeypads()
+                kpMgr.getCurrentKeypads()
+                Alertinator.shared.alert(title: AppMsg.revertHeader, showCancel: false, action: {
+                    dismiss()
+                })
+            } else {
+                Alertinator.shared.alert(title: AppMsg.revertFailedHeader, body: AppMsg.applyFailed)
+            }
+        })
     }
     
     private struct KeyItem: View {

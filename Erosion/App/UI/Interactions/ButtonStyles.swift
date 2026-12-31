@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ConfirmButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    var color = Color.blue
     
     func makeBody(configuration: Configuration) -> some View {
         if #available(iOS 19.0, *) {
@@ -19,7 +20,7 @@ struct ConfirmButtonStyle: ButtonStyle {
                 .frame(maxWidth: .infinity)
                 .padding()
                 .contentShape(.capsule)
-                .glassEffect(.regular.interactive().tint(isEnabled ? .blue : Color.clear), in: .capsule)
+                .glassEffect(.regular.interactive().tint(isEnabled ? color : Color.clear), in: .capsule)
         } else {
             configuration.label
                 .buttonStyle(.plain)
@@ -28,7 +29,7 @@ struct ConfirmButtonStyle: ButtonStyle {
                 .frame(maxWidth: .infinity)
                 .padding()
                 .contentShape(.capsule)
-                .background(isEnabled ? Color.accentColor : Color(.systemGray), in: .capsule)
+                .background(isEnabled ? color : Color(.systemGray), in: .capsule)
         }
     }
 }
