@@ -27,8 +27,8 @@ struct ResOption: Identifiable, Hashable {
 struct ResOptions {
     static let iphone = [
         ResOption(name: "Air", height: 2736, width: 1260),
-        ResOption(name: "16/17 Pro Max", height: 2868, width: 1320),
-        ResOption(name: "16/17 Pro", height: 2622, width: 1206),
+        ResOption(name: "16/17/18 Pro Max", height: 2868, width: 1320),
+        ResOption(name: "16/17/18 Pro", height: 2622, width: 1206),
         ResOption(name: "15/16 Plus, 14/15 Pro Max", height: 2796, width: 1290),
         ResOption(name: "14/15 Pro, 15, 16", height: 2556, width: 1179),
         ResOption(name: "14 Plus/13 Pro Max", height: 2778, width: 1284),
@@ -75,7 +75,11 @@ final class ResHandler: ObservableObject {
     init() {}
     
     // the system doesn't add this plist by default, so it's cool if it doesn't exist yet
-    func initTweak() {
+    func initTweak() -> Bool {
+        if !fm.isReadableFile(atPath: RSURL.plist.path) {
+            print("(rs) iokit plist is not writable, init failed...")
+            return false
+        }
         if let data = try? Data(contentsOf: RSURL.plist),
             let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil),
             let dict = plist as? [String: Any] {
@@ -95,6 +99,7 @@ final class ResHandler: ObservableObject {
         } else {
             customResSet = true
         }
+        return true
     }
     
     func apply() throws {

@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ResolutionView: View {
+    @Environment(\.dismiss) var dismiss
     @StateObject private var rs = ResHandler.shared
     @AppStorage("rsApplyWarnShown") var rsApplyWarnShown = false
     
@@ -109,7 +110,10 @@ struct ResolutionView: View {
             }
         }
         .onAppear {
-            rs.initTweak()
+            let res = rs.initTweak()
+            if !res {
+                Alertinator.shared.alert(title: AppMsg.tweakFailedInitHeader, body: AppMsg.tweakFailedInit, showCancel: false, actionLabel: "Cancel", action: { dismiss() })
+            }
         }
     }
 }

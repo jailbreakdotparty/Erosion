@@ -84,8 +84,8 @@ struct ConfigView: View {
                 }
             }
             .navigationTitle("Configurations")
+            .adaptiveListMargin()
             .toolbar {
-                // Skadz 2026-12-11: come and unfuck this if you wish lung, or just put it back idk.. i just never liked how it was a vague single icon back arrow in the toolbar always, maybe it could be red or something with a trashcan or x idk.. go get em
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         Alertinator.shared.alert(title: AppMsg.confirmRevert, actionLabel: "Revert", action: {

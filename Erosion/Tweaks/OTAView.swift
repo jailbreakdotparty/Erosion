@@ -12,6 +12,7 @@ enum OTAURL {
 }
 
 struct OTAView: View {
+    @Environment(\.dismiss) var dismiss
     let otaBlockKeys: [String: Any] = [
         "MobileAssetServerURL-com.apple.MobileAsset.MobileSoftwareUpdate.UpdateBrain" : "https://mesu.apple.com/assets/tvOS26DeveloperSeed",
         "MobileAssetSUAllowOSVersionChange" : false,
@@ -44,6 +45,9 @@ struct OTAView: View {
         if let data = try? Data(contentsOf: OTAURL.mobileasset),
             let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any] {
             maCurrentDict = plist
+        } else {
+            print("(ota) couldn't get mobileasset plist, init failed...")
+            Alertinator.shared.alert(title: AppMsg.tweakFailedInitHeader, body: AppMsg.tweakFailedInit, showCancel: false, actionLabel: "Cancel", action: { dismiss() })
         }
     }
     

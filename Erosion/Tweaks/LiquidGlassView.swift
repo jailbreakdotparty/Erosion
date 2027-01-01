@@ -37,7 +37,7 @@ struct LiquidGlassView: View {
                 Toggle("Disable Clock Glass", isOn: gp.keyBinding([GPKey.lgClock]))
                 Toggle("Disable Dock Glass", isOn: gp.keyBinding([GPKey.lgDock]))
                 Toggle("Disable Glassy LS Buttons", isOn: gp.keyBinding([GPKey.glassButtons]))
-                Toggle("Ignore App Build Check", isOn: gp.keyBinding([GPKey.lgIgnoreAppBuild]))
+                Toggle("Force Glass on Apps", isOn: gp.keyBinding([GPKey.lgIgnoreAppBuild]))
             } header: {
                 HeaderLabel("Global Interface", symbol: "globe")
             }
@@ -77,6 +77,7 @@ struct LiquidGlassView: View {
             if gp.currentDict.isEmpty {
                 do { try gp.initTweak() } catch {
                     print("(gp) failed to init tweak: \(error)")
+                    Alertinator.shared.alert(title: AppMsg.tweakFailedInitHeader, body: AppMsg.tweakFailedInit, showCancel: false, actionLabel: "Cancel", action: { dismiss() })
                 }
             }
         }
