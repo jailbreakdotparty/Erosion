@@ -18,7 +18,6 @@ struct SettingsView: View {
     @EnvironmentObject var mgr: ErosionManager
     @ObservedObject var updateChecker = UpdateChecker.shared
     @AppStorage("autoUpdateChecker") var autoUpdateChecker = false
-    @AppStorage("autoRespring") var autoRespring = false
     
     @State private var selection: Double = 0
     @State private var leakedPaths = [String]()
@@ -30,7 +29,6 @@ struct SettingsView: View {
             List {
                 Section {
                     Toggle("Automatic Update Checker", isOn: $autoUpdateChecker)
-                    Toggle("Auto-Respring", isOn: $autoRespring)
                 } header: {
                     HeaderLabel("App Settings", symbol: "gearshape")
                 } footer: {

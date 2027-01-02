@@ -110,10 +110,7 @@ struct ResolutionView: View {
             }
         }
         .onAppear {
-            let res = rs.initTweak()
-            if !res {
-                Alertinator.shared.alert(title: AppMsg.tweakFailedInitHeader, body: AppMsg.tweakFailedInit, showCancel: false, actionLabel: "Cancel", action: { dismiss() })
-            }
+            rs.initTweak()
         }
     }
 }

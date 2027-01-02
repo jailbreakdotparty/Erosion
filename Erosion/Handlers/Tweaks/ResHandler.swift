@@ -75,11 +75,7 @@ final class ResHandler: ObservableObject {
     init() {}
     
     // the system doesn't add this plist by default, so it's cool if it doesn't exist yet
-    func initTweak() -> Bool {
-        if !fm.isReadableFile(atPath: RSURL.plist.path) {
-            print("(rs) iokit plist is not writable, init failed...")
-            return false
-        }
+    func initTweak() {
         if let data = try? Data(contentsOf: RSURL.plist),
             let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil),
             let dict = plist as? [String: Any] {
@@ -99,7 +95,6 @@ final class ResHandler: ObservableObject {
         } else {
             customResSet = true
         }
-        return true
     }
     
     func apply() throws {

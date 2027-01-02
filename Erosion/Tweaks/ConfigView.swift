@@ -18,8 +18,8 @@ enum CNMsg {
 }
 
 struct ConfigView: View {
+    @Environment(\.dismiss) var dismiss
     @EnvironmentObject private var mgr: ErosionManager
-    @AppStorage("autoRespring") var autoRespring = false
     @State private var ftCurrentDict = NSMutableDictionary()
     @State private var ccCurrentDict = NSMutableDictionary()
     @State private var footnoteText = ""
@@ -122,7 +122,7 @@ struct ConfigView: View {
                 try data.write(to: CNURL.sharedDevConfig)
             } catch {
                 print("(cn) failed to create footnote file: \(error.localizedDescription)")
-                Alertinator.shared.alert(title: "Failed to create footnote file!", body: AppMsg.opFailed)
+                Alertinator.shared.alert(title: AppMsg.tweakFailedInitHeader, body: AppMsg.tweakFailedInit, showCancel: false, actionLabel: "Cancel", action: { dismiss() })
             }
         }
         loadData()
@@ -150,15 +150,10 @@ struct ConfigView: View {
             let ccData = try PropertyListSerialization.data(fromPropertyList: ccCurrentDict, format: .binary, options: 0)
             try ccData.write(to: CNURL.cloudConfig)
             print("(cn) successfully applied config tweaks!")
-            Haptic.shared.play(.soft)
-            if autoRespring {
-                respring()
-            } else {
-                Alertinator.shared.alert(title: "Successfully appiled config tweaks!", body: CNMsg.applied)
-            }
+            Alertinator.shared.alert(title: AppMsg.applyHeader, body: CNMsg.applied)
         } catch {
             print("(cn) failed to write config files: \(error.localizedDescription)")
-            Alertinator.shared.alert(title: "Failed to apply tweaks!", body: AppMsg.opFailed)
+            Alertinator.shared.alert(title: AppMsg.applyFailedHeader, body: AppMsg.applyFailed)
         }
     }
     
@@ -170,13 +165,12 @@ struct ConfigView: View {
             let ccData = try PropertyListSerialization.data(fromPropertyList: ccCurrentDict, format: .binary, options: 0)
             try ccData.write(to: CNURL.cloudConfig)
             print("(cn) successfully reset config tweaks!")
-            Haptic.shared.play(.soft)
             loadData()
             footnoteText = ""
-            Alertinator.shared.alert(title: "Successfully reset config tweaks!", body: AppMsg.applied, actionLabel: "Respring", action: { respring() })
+            Alertinator.shared.alert(title: AppMsg.revertHeader, body: AppMsg.respring, actionLabel: "Respring", action: { respring() })
         } catch {
             print("(cn) failed to reset config files: \(error.localizedDescription)")
-            Alertinator.shared.alert(title: "Failed to reset tweaks!", body: AppMsg.opFailed)
+            Alertinator.shared.alert(title: AppMsg.revertFailedHeader, body: AppMsg.applyFailed)
         }
     }
 }

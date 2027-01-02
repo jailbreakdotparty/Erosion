@@ -29,16 +29,16 @@ struct TweaksView: View {
                     }
                 }
                 
-                Section {
-                    if wqSupported() {
-                        NavigationLink("MobileGestalt", destination: GestaltView())
-                        NavigationLink("Configurations", destination: ConfigView())
-                    }
-                    if librarySupported() {
+                if librarySupported() {
+                    Section {
+                        if wqSupported() {
+                            NavigationLink("MobileGestalt", destination: GestaltView())
+                            NavigationLink("Configurations", destination: ConfigView())
+                        }
                         NavigationLink("Preferences", destination: PrefsView())
+                    } header: {
+                        HeaderLabel("Device Features", symbol: "iphone")
                     }
-                } header: {
-                    HeaderLabel("Device Features", symbol: "iphone")
                 }
                 
                 Section {

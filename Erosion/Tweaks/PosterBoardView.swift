@@ -203,7 +203,6 @@ struct PosterBoardView: View {
                                 Alertinator.shared.alert(title: "Failed to apply wallpapers!", body: PBMsg.corruption)
                             }
                         } else {
-                            Haptic.shared.play(.soft)
                             Alertinator.shared.alert(title: "Restart PosterBoard to finish applying!", body: PBMsg.finishApply, showCancel: false, actionLabel: "Continue", action: { openApp(withBID: SysBID.poster) })
                         }
                     }

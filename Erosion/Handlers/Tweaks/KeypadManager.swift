@@ -12,6 +12,8 @@ import UIKit
 enum KPMsg {
     static let mpApply = "For changes to take effect, open the Phone app and change the appearance until your custom keys show up. You can also restart your device. Do NOT force kill the Phone app!"
     static let lsApply = "Your custom keypad is already applied to the lockscreen. You do not need to respring or reboot."
+    static let mpRevert = "To properly revert this tweak, open the Phone app and change the appearance at least once."
+    static let imprtFailed = "Make sure that this is a valid keypad theme, and then try again."
 }
 
 enum KeypadID: String, CaseIterable {
@@ -73,7 +75,7 @@ enum KPSizeLimits {
 
 let kph = KPFileNameHelpers()
 class KPFileNameHelpers {
-    func fileNames(for option: KPOption, withKey key: KeypadID) -> [String] {
+    func fileNames(for option: KPOption, withKey key: KeypadID, fileRegCode: String) -> [String] {
         let keyNum: String
         switch key {
         case .one: keyNum = "-1-"
@@ -90,25 +92,24 @@ class KPFileNameHelpers {
         case .pound: keyNum = "-#-"
         }
         
-        return option.kpFiles.map { getFileRegCode() + keyNum + $0 }
+        return option.kpFiles.map { fileRegCode + keyNum + $0 }
     }
     
-    func accentedFileName(for option: KPOption, withKey key: KeypadID) -> String {
-        let fileNames = fileNames(for: option, withKey: key)
+    func accentedFileName(for option: KPOption, withKey key: KeypadID, fileRegCode: String) -> String {
+        let fileNames = fileNames(for: option, withKey: key, fileRegCode: fileRegCode)
         if option == .lockscreen { return fileNames[0] }
         
         let isDark = UIScreen.main.traitCollection.userInterfaceStyle == .dark
         return fileNames[isDark ? 1 : 0]
     }
     
-    func getFileRegCode() -> String {
-        let tpURL = URL(fileURLWithPath: "/var/mobile/Library/Caches/TelephonyUI-10")
+    func getFileRegCode(at tpURL: URL) -> String? {
         if let tpURLs = try? fm.contentsOfDirectory(at: tpURL, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
             if let split = tpURLs.first?.lastPathComponent.split(separator: "-") {
                 return split.map { String($0) }[0]
             }
         }
-        return "other"
+        return nil
     }
 }
 
@@ -138,6 +139,10 @@ final class KeypadManager: ObservableObject {
             }
         }
         return "/var/mobile"
+    }
+    private var fileRegCode: String {
+        let mpContainerHash = UserDefaults.standard.value(forKey: "mpContainerHash") as? String ?? ""
+        return kph.getFileRegCode(at: URL(fileURLWithPath: "/var/mobile/Library/Caches/TelephonyUI-10")) ?? kph.getFileRegCode(at: URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/\(mpContainerHash)/Library/Caches/TelephonyUI-10")) ?? "other"
     }
     private var keypadFilesURL: URL {
         return URL(fileURLWithPath: keypadRoot).appendingPathComponent("Library/Caches/TelephonyUI-10")
@@ -209,7 +214,7 @@ final class KeypadManager: ObservableObject {
         // sorta scuffed, likely will fix this later
         do {
             for item in currentKeypad {
-                let files = kph.fileNames(for: currentKPOpt, withKey: item.kpID)
+                let files = kph.fileNames(for: currentKPOpt, withKey: item.kpID, fileRegCode: fileRegCode)
                 for fileName in files {
                     let targetURL = keypadFilesURL.appendingPathComponent(fileName)
                     try item.imgData.write(to: targetURL)
@@ -260,7 +265,7 @@ final class KeypadManager: ObservableObject {
     func getCurrentKeypads(saveOgData: Bool = false) {
         let filesURL = URL(fileURLWithPath: keypadRoot).appendingPathComponent("Library/Caches/TelephonyUI-10")
         for keypad in currentKeypad {
-            let fileName = kph.accentedFileName(for: currentKPOpt, withKey: keypad.kpID)
+            let fileName = kph.accentedFileName(for: currentKPOpt, withKey: keypad.kpID, fileRegCode: fileRegCode)
             let url = filesURL.appendingPathComponent(fileName)
             
             do {
@@ -347,7 +352,7 @@ final class KeypadManager: ObservableObject {
                     throw "no telephonyui folders found inside of extracted folder!"
                 }
             }
-            // once extracted check each file for a match with the right image
+            // once extracted, see if each file inside is a properly-named key image and set it based on the device's appearance
             var replaceCount = 0
             let fileURLs = try fm.contentsOfDirectory(at: filesURL, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)
             for fileURL in fileURLs {
@@ -376,7 +381,7 @@ final class KeypadManager: ObservableObject {
                     let keyNum = split[1]
                     //print("(kp) fileName: \(fileURL.lastPathComponent), keyNum: \(keyNum), appearance: \(appearance), fileForAppr: \(fileForAppr), apprName: \(apprName)")
                     // check if that's the appearance we actually want
-                    if let id = KeypadID.allCases.first(where: { kph.fileNames(for: currentKPOpt, withKey: $0).contains { $0.contains(keyNum) && $0.contains(apprName) }}) {
+                    if let id = KeypadID.allCases.first(where: { kph.fileNames(for: currentKPOpt, withKey: $0, fileRegCode: fileRegCode).contains { $0.contains(keyNum) && $0.contains(apprName) }}) {
                         //print("(kp) found image! lookup: \(keyNum), fileName: \(fileURL.lastPathComponent)")
                         let data = try Data(contentsOf: fileURL)
                         updateKeypadItem(forID: id, withData: data, ogData: data)
@@ -385,12 +390,12 @@ final class KeypadManager: ObservableObject {
                 }
             }
             if replaceCount < 1 {
-                throw "the file was unzipped, but no keys were found?"
+                throw "the file was unzipped as a proper passtheme, but no keys were found?"
             }
             print("(kp) successfully imported theme! fileName: \(fileURL.lastPathComponent), imported keys: \(replaceCount)")
             return true
         } catch {
-            print("(kp) failed to import theme: \(error.localizedDescription)")
+            print("(kp) failed to import theme: \(error)")
         }
         return false
     }

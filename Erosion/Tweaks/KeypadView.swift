@@ -22,66 +22,68 @@ struct KeypadView: View {
     
     var body: some View {
         TabView(selection: $page) {
-            VStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Enter Passcode")
+            if librarySupported() {
+                VStack(spacing: 14) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Enter Passcode")
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .font(.system(size: 22))
+                        HStack(spacing: 10) {
+                            Image(systemName: "circle")
+                            Image(systemName: "circle")
+                            Image(systemName: "circle")
+                            Image(systemName: "circle")
+                            Image(systemName: "circle")
+                            Image(systemName: "circle")
+                        }
+                        .font(.system(size: 13))
                         .frame(maxWidth: .infinity, alignment: .center)
-                        .font(.system(size: 22))
-                    HStack(spacing: 10) {
-                        Image(systemName: "circle")
-                        Image(systemName: "circle")
-                        Image(systemName: "circle")
-                        Image(systemName: "circle")
-                        Image(systemName: "circle")
-                        Image(systemName: "circle")
                     }
-                    .font(.system(size: 13))
                     .frame(maxWidth: .infinity, alignment: .center)
-                }
-                .frame(maxWidth: .infinity, alignment: .center)
-                .foregroundStyle(Color.white)
-                .padding(.bottom, 40)
-
-                LazyVStack(alignment: .center, spacing: 16) {
-                    ForEach(Array(stride(from: 0, to: kpMgr.lsKeypad.count, by: columnCount)), id: \.self) { start in
-                        let end = min(start + columnCount, kpMgr.lsKeypad.count)
-
-                        HStack(spacing: columnSpacing) {
-                            ForEach($kpMgr.lsKeypad[start..<end]) { $item in
-                                KeyItem(size: $kpMgr.lsSize, kpID: item.kpID, imgData: $item.imgData)
-                                    .frame(width: (325 - columnSpacing * CGFloat(columnCount - 1)) / CGFloat(columnCount))
-                                    .environmentObject(kpMgr)
+                    .foregroundStyle(Color.white)
+                    .padding(.bottom, 40)
+                    
+                    LazyVStack(alignment: .center, spacing: 16) {
+                        ForEach(Array(stride(from: 0, to: kpMgr.lsKeypad.count, by: columnCount)), id: \.self) { start in
+                            let end = min(start + columnCount, kpMgr.lsKeypad.count)
+                            
+                            HStack(spacing: columnSpacing) {
+                                ForEach($kpMgr.lsKeypad[start..<end]) { $item in
+                                    KeyItem(size: $kpMgr.lsSize, kpID: item.kpID, imgData: $item.imgData)
+                                        .frame(width: (325 - columnSpacing * CGFloat(columnCount - 1)) / CGFloat(columnCount))
+                                        .environmentObject(kpMgr)
+                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .frame(maxWidth: 325)
+                    .padding(.bottom, 40)
+                    
+                    HStack {
+                        Picker("Size", selection: $kpMgr.currentSize) {
+                            ForEach(KPSize.allCases, id: \.self) { kpSize in
+                                Text(kpSize.label + (kpSize == .custom ? " (\(kpMgr.currentCustW)x\(kpMgr.currentCustH))" : "")).tag(kpSize)
                             }
                         }
-                        .frame(maxWidth: .infinity)
-                    }
-                }
-                .frame(maxWidth: 325)
-                .padding(.bottom, 40)
-                
-                HStack {
-                    Picker("Size", selection: $kpMgr.currentSize) {
-                        ForEach(KPSize.allCases, id: \.self) { kpSize in
-                            Text(kpSize.label + (kpSize == .custom ? " (\(kpMgr.currentCustW)x\(kpMgr.currentCustH))" : "")).tag(kpSize)
+                        .labelsHidden()
+                        .pickerStyle(.menu)
+                        .tint(Color.white)
+                        .padding(-14)
+                        Spacer()
+                        Button("Apply") {
+                            handleApply()
                         }
+                        .padding(.trailing, 4)
                     }
-                    .labelsHidden()
-                    .pickerStyle(.menu)
-                    .tint(Color.white)
-                    .padding(-14)
-                    Spacer()
-                    Button("Apply") {
-                        handleApply()
-                    }
-                    .padding(.trailing, 4)
+                    .foregroundStyle(Color.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 55)
                 }
-                .foregroundStyle(Color.white)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 55)
-            }
-            .tag(0)
-            .onAppear {
-                kpMgr.currentKPOpt = .lockscreen
+                .tag(0)
+                .onAppear {
+                    kpMgr.currentKPOpt = .lockscreen
+                }
             }
             
             VStack(spacing: 20) {
@@ -125,18 +127,20 @@ struct KeypadView: View {
         }
         .tabViewStyle(.page)
         .background {
-            Group {
-                if page == 0 {
-                    Image(vrs.majorVersion == 27 ? "solarium" : "solarium_26")
-                        .resizable()
-                        .scaledToFill()
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .ignoresSafeArea()
-                        .opacity(0.6)
-                        .blur(radius: isPad() ? 20 : 0)
+            if librarySupported() {
+                Group {
+                    if page == 0 {
+                        Image(vrs.majorVersion == 27 ? "solarium" : "solarium_26")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .ignoresSafeArea()
+                            .opacity(0.6)
+                            .blur(radius: isPad() ? 20 : 0)
+                    }
                 }
+                .animation(.easeInOut(duration: 0.2), value: page)
             }
-            .animation(.easeInOut(duration: 0.2), value: page)
         }
         .navigationTitle("Keypad Themer")
         .navigationBarTitleDisplayMode(.inline)
@@ -188,11 +192,17 @@ struct KeypadView: View {
         }
         .onAppear {
             // scuffed level: i don't wanna talk about it.
-            kpMgr.currentKPOpt = .lockscreen
-            kpMgr.getCurrentKeypads(saveOgData: true)
-            kpMgr.currentKPOpt = .phone
-            kpMgr.getCurrentKeypads(saveOgData: true)
-            kpMgr.currentKPOpt = .lockscreen
+            if librarySupported() {
+                kpMgr.currentKPOpt = .lockscreen
+                kpMgr.getCurrentKeypads(saveOgData: true)
+                kpMgr.currentKPOpt = .phone
+                kpMgr.getCurrentKeypads(saveOgData: true)
+                kpMgr.currentKPOpt = .lockscreen
+            } else {
+                page = 1
+                kpMgr.currentKPOpt = .phone
+                kpMgr.getCurrentKeypads(saveOgData: true)
+            }
         }
         .alert("What would you like the custom size to be?", isPresented: $showSizeAlert) {
             TextField("Width", value: $kpMgr.currentCustW, format: .number)
@@ -239,9 +249,16 @@ struct KeypadView: View {
             if res {
                 kpMgr.clearKeypads()
                 kpMgr.getCurrentKeypads()
-                Alertinator.shared.alert(title: AppMsg.revertHeader, showCancel: false, action: {
-                    dismiss()
-                })
+                if kpMgr.currentKPOpt == .phone {
+                    Alertinator.shared.alert(title: AppMsg.revertHeader, body: KPMsg.mpRevert, showCancel: false, actionLabel: "Open Phone", action: {
+                        dismiss()
+                        openApp(withBID: SysBID.phone)
+                    })
+                } else {
+                    Alertinator.shared.alert(title: AppMsg.revertHeader, showCancel: false, action: {
+                        dismiss()
+                    })
+                }
             } else {
                 Alertinator.shared.alert(title: AppMsg.revertFailedHeader, body: AppMsg.applyFailed)
             }
@@ -290,7 +307,7 @@ struct KeypadView: View {
                             .frame(width: 78, height: 78)
                             .foregroundStyle(Color(.label))
                             .fontWeight(.medium)
-                            .background(Color(.secondarySystemBackground))
+                            .background(Color(.secondarySystemBackground), in: .circle)
                     }
                 }
             }
@@ -324,18 +341,16 @@ struct KeypadView: View {
                     }
                 }
                 let res = kpMgr.importTheme(fromURL: fileURL)
-                if res {
-                    Haptic.shared.play(.soft)
-                } else {
+                if !res {
                     throw "failed to import theme!"
                 }
             } catch {
                 print("(kp) failed to import theme: \(error.localizedDescription)")
-                Alertinator.shared.alert(title: "Failed to import file!", body: AppMsg.opFailed)
+                Alertinator.shared.alert(title: "Failed to import file!", body: KPMsg.imprtFailed)
             }
         case .failure(let error):
             print("(kp) failed to import file: \(error.localizedDescription)")
-            Alertinator.shared.alert(title: "Failed to import file!", body: "\(error.localizedDescription)")
+            Alertinator.shared.alert(title: "Failed to import file!", body: KPMsg.imprtFailed)
         }
     }
     

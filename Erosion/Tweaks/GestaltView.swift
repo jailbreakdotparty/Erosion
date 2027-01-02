@@ -11,7 +11,6 @@ import UniformTypeIdentifiers
 struct GestaltView: View {
     @EnvironmentObject private var mgr: ErosionManager
     @StateObject private var store = GestaltStore.shared
-    @AppStorage("autoRespring") var autoRespring = false
     @AppStorage("hasShownSheet") private var hasShownSheet = false
     @Environment(\.dismiss) private var dismiss
     
@@ -252,7 +251,7 @@ struct GestaltView: View {
                             InfoSheetCell(title: "Region Restrictions", symbol: "map", context: MGMsg.region)
                         } button: {
                             Button("Apply") {
-                                showInfoSheet = false
+                                //showInfoSheet = false
                                 hasShownSheet = true
                                 idiotButtonTimerComplete = false
                                 mgApply(isFromSheet: true)
@@ -360,11 +359,7 @@ struct GestaltView: View {
             try data.write(to: MGURL.fsGestaltURL)
             
             print("(mg) successfully overwrote mobilegestalt!")
-            if autoRespring {
-                respring()
-            } else {
-                Alertinator.shared.alert(title: AppMsg.applyHeader, body: AppMsg.applied + (store.isEnabled([MGKey.appIntell]) ? " You'll have to reboot your device if you want to use Apple Intelligence." : ""), actionLabel: "Respring", action: { respring() })
-            }
+            Alertinator.shared.alert(title: AppMsg.applyHeader, body: AppMsg.applied + (store.isEnabled([MGKey.appIntell]) ? " You'll have to reboot your device if you want to use Apple Intelligence." : ""), actionLabel: "Respring", action: { respring() })
         } catch {
             print("(mg) failed to apply mobilegestalt: \(error)")
             Alertinator.shared.alert(title: AppMsg.applyFailedHeader, body: AppMsg.applyFailed)
@@ -381,7 +376,6 @@ struct GestaltView: View {
             try data.write(to: MGURL.fsGestaltURL)
             
             print("(mg) successfully reset mobilegestalt!")
-            Haptic.shared.play(.soft)
             if let dict = NSMutableDictionary(contentsOf: MGURL.savedGestaltURL) {
                 store.mgCurrentDict = dict
             }
